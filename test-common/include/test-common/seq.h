@@ -8,6 +8,7 @@
 #include <stdlib.h> // Just used for `size_t`.
 
 #include "test-common/deps.h"
+#include "test-common/fwd.h"
 #include "test-common/logger.h"
 #include "test-common/cookie.h"
 
@@ -88,9 +89,15 @@ typedef struct bp_test_context_impl_t bp_test_context_impl_t;
  */
 struct bp_test_context_t {
     /**
-     * @brief Test context vtable.
+     * @brief The logger which can be used to output messages during test step execution.
+     *
+     * OPTIONAL field.
+     *
+     * @warning
+     *      The logger pointed to here is __NOT__ owned by this structure. It is not cleaned
+     *      up in any way!
      */
-    const bp_test_context_impl_t * const impl;
+    bp_test_logger_t * const lgr;
 
     /**
      * @brief test context key value map.
@@ -124,74 +131,13 @@ struct bp_test_context_t {
     jmp_buf jb;
 };
 
-struct bp_test_context_impl_t {
-    /**
-     * This function is entirely OPTIONAL.
-     *
-     * @see `bp_test_context_deinit`
-     */
-    void (*deinit)(bp_test_context_t *ctx);
-
-    /**
-     * @brief Most fundamental logging function for the test step.
-     * 
-     * This handler is just for outputing test information. It should __NEVER__ exit
-     * a test step. For example, if `ll` is `BP_TEST_LOG_LEVEL_ERROR`, this should just
-     * log an error message. Wrappers around this handler will be responsible for exiting
-     * the test when necessary. For this reason, __NEVER__ call this directly. __ALWAYS__
-     * use helpers.
-     *
-     * Errors with logging itself are ultimately ignored. 
-     *
-     * This function is entirely OPTIONAL.
-     *
-     * @param ctx   This test context. Always Non-NULL.
-     * @param ll    The log level.
-     * @param line  The line number of the log call.
-     * @param func  The name of the function containing the line call. Always Non-NULL.
-     * @param msg   The message to log. Always Non-NULL.
-     */
-    void (*log)(bp_test_context_t *ctx, bp_test_log_level_t ll, unsigned int line, const char *func, const char *msg);
-
-    /**
-     * @brief Callback which is executed right before a test step is entered.
-     *
-     * This function is entirely OPTIONAL.
-     *
-     * @param ctx   The test context. Alway Non-NULL.
-     * @param step  The step about to be entered. Always Non-NULL.
-     */
-    void (*on_enter_step)(bp_test_context_t *ctx, const bp_test_step_t *step);
-
-    /**
-     * @brief Callback which is executed right after a test step is exited.
-     *
-     * This function is entirely OPTIONAL.
-     *
-     * @param ctx       The test context. Alway Non-NULL.
-     * @param step      The step which just exited. Always Non-NULL.
-     * @param result    The resulting action of the test step.
-     */
-    void (*on_exit_step)(bp_test_context_t *ctx, const bp_test_step_t *step, bp_test_step_action_t result);
-};
-
 /**
- * @brief Initialize the `bp_test_context` base class fields.
+ * @brief Initialize a test context.
  *
  * @param ctx   The context to initialize. Always Non-NULL.
- * @param impl  The context vtable. Always Non-NULL. Must exist unmodified for the life time
- *              of `ctx`.
- *
- * @warning     This leaves the jump buffer `jb` in an undefined state.
+ * @param lgr   The logger to use during test step execution.
  */
-void bp_test_context_base_init(bp_test_context_t *ctx, const bp_test_context_impl_t *impl);
-
-/**
- * @brief Deinitialize the context.
- *
- * @param ctx   The context to deinitialize. Always Non-NULL.
- */
-void bp_test_context_deinit(bp_test_context_t *ctx);
+void bp_test_context_init(bp_test_context_t *ctx, bp_test_logger_t *lgr);
 
 /**
  * @brief Store a key value pair inside the context's static map.

@@ -53,18 +53,12 @@ bool bp_test_step_equals(const bp_test_step_t *test_step0, const bp_test_step_t 
     return BP_TEST_COMMON_COOKIE_DEFAULT_IMPL.equals(test_step0->cookie, test_step1->cookie);
 }
 
-void bp_test_context_base_init(bp_test_context_t *ctx, const bp_test_context_impl_t *impl) {
-    *(const bp_test_context_impl_t **)&(ctx->impl) = impl;
+void bp_test_context_init(bp_test_context_t *ctx, bp_test_logger_t *lgr) {
+    *(bp_test_logger_t **)&(ctx->lgr) = lgr;
 
     for (size_t i = 0; i < BP_TEST_COMMON_CTX_MAP_CAP; i++) {
         ctx->map[i].key = NULL;
         ctx->map[i].value = NULL;
-    }
-}
-
-void bp_test_context_deinit(bp_test_context_t *ctx) {
-    if (ctx->impl->deinit) {
-        ctx->impl->deinit(ctx);
     }
 }
 
@@ -227,6 +221,7 @@ void bp_test_leave_step(bp_test_context_t *ctx, bp_test_step_action_t action) {
 }
 
 void bp_test_context_logf(bp_test_context_t *ctx, bp_test_log_level_t ll, unsigned int line, const char *func, const char *fmt, ...) {
+    if (ctx->lgr) {
     if (ctx->impl->log) {
         char buf[BP_TEST_COMMON_LOGF_BUFFER_CAP];
         va_list vargs;
@@ -234,6 +229,10 @@ void bp_test_context_logf(bp_test_context_t *ctx, bp_test_log_level_t ll, unsign
         va_start(vargs, fmt);
         bp_test_vsnprintf(buf, BP_TEST_COMMON_LOGF_BUFFER_CAP, fmt, vargs);
         va_end(vargs);
+
+        // Shouldn't this have the step which is currently running tbh?
+        // Yeah, I kinda feel like it should I MO.
+        bp_test_logger_log_from_test_step();
 
         ctx->impl->log(ctx, ll, line, func, buf);
     }

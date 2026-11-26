@@ -53,6 +53,41 @@ bool bp_test_step_equals(const bp_test_step_t *test_step0, const bp_test_step_t 
     return BP_TEST_COMMON_COOKIE_DEFAULT_IMPL.equals(test_step0->cookie, test_step1->cookie);
 }
 
+unsigned int bp_test_seq_hash(const bp_test_seq_t *test_seq) {
+    unsigned int hv = 23;
+
+    const bp_test_step_t * const *iter = test_seq->steps;
+
+    while (*iter) {
+        hv = (hv * 13) + bp_test_step_hash(*(iter++));
+    }
+
+    return hv;
+}
+
+bool bp_test_seq_equals(const bp_test_seq_t *test_seq0, const bp_test_seq_t *test_seq1) {
+    if (test_seq0 == test_seq1) {
+        return true;
+    }
+
+    // Note that we don't really care about the test sequence (or step) names.
+
+    if (test_seq0->steps == test_seq1->steps) {
+        return true; 
+    }
+
+    const bp_test_step_t * const *iter0 = test_seq0->steps;
+    const bp_test_step_t * const *iter1 = test_seq1->steps;
+
+    while (*iter0 && *iter1) {
+        if (!bp_test_step_equals(*(iter0++), *(iter1++))) {
+            return false;
+        }
+    }
+
+    return (!*iter0) && (!*iter1);
+}
+
 void bp_test_context_init(bp_test_context_t *ctx, bp_test_logger_t *lgr) {
     *(bp_test_logger_t **)&(ctx->lgr) = lgr;
 
@@ -222,7 +257,6 @@ void bp_test_leave_step(bp_test_context_t *ctx, bp_test_step_action_t action) {
 
 void bp_test_context_logf(bp_test_context_t *ctx, bp_test_log_level_t ll, unsigned int line, const char *func, const char *fmt, ...) {
     if (ctx->lgr) {
-    if (ctx->impl->log) {
         char buf[BP_TEST_COMMON_LOGF_BUFFER_CAP];
         va_list vargs;
 
@@ -230,11 +264,8 @@ void bp_test_context_logf(bp_test_context_t *ctx, bp_test_log_level_t ll, unsign
         bp_test_vsnprintf(buf, BP_TEST_COMMON_LOGF_BUFFER_CAP, fmt, vargs);
         va_end(vargs);
 
-        // Shouldn't this have the step which is currently running tbh?
-        // Yeah, I kinda feel like it should I MO.
-        bp_test_logger_log_from_test_step();
-
-        ctx->impl->log(ctx, ll, line, func, buf);
+        bp_test_logger_log_from_test_step(ctx->lgr, ctx->seq, ctx->step, ctx->step_index,
+                ll, line, func, buf);
     }
 
     if (ll == BP_TEST_LOG_LEVEL_ERROR) {
@@ -277,40 +308,6 @@ bp_test_step_action_t bp_test_step_execute(const bp_test_step_t *step, bp_test_c
 
 
 /*
-unsigned int bp_test_seq_hash(const bp_test_seq_t *test_seq) {
-    unsigned int hv = 23;
-
-    const bp_test_step_t * const *iter = test_seq->steps;
-
-    while (*iter) {
-        hv = (hv * 13) + bp_test_step_hash(*(iter++));
-    }
-
-    return hv;
-}
-
-bool bp_test_seq_equals(const bp_test_seq_t *test_seq0, const bp_test_seq_t *test_seq1) {
-    if (test_seq0 == test_seq1) {
-        return true;
-    }
-
-    // Note that we don't really care about the test sequence (or step) names.
-
-    if (test_seq0->steps == test_seq1->steps) {
-        return true; 
-    }
-
-    const bp_test_step_t * const *iter0 = test_seq0->steps;
-    const bp_test_step_t * const *iter1 = test_seq1->steps;
-
-    while (*iter0 && *iter1) {
-        if (!bp_test_step_equals(*(iter0++), *(iter1++))) {
-            return false;
-        }
-    }
-
-    return (!*iter0) && (!*iter1);
-}
 
 
 */

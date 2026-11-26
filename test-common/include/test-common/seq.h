@@ -74,6 +74,40 @@ unsigned int bp_test_step_hash(const bp_test_step_t *test_step);
  */
 bool bp_test_step_equals(const bp_test_step_t *test_step0, const bp_test_step_t *test_step1);
 
+/**
+ * @brief A sequence of test steps.
+ */
+struct bp_test_seq_t {
+    /**
+     * @brief Name of the full test sequence.
+     */
+    const char *name; 
+
+    /**
+     * @brief A NULL terminated table of pointers to the steps of this sequence.
+     */
+    const bp_test_step_t * const *steps;
+};
+
+/**
+ * @brief Compute the hash of a test sequence.
+ *
+ * @param test_seq The test sequence to hash. Always Non-NULL.
+ *
+ * @return A combination of the hash value of all steps.
+ */
+unsigned int bp_test_seq_hash(const bp_test_seq_t *test_seq);
+
+/**
+ * @brief Compare two test sequences for equality.
+ *
+ * @param test_seq0 A test sequence. Always Non-NULL.
+ * @param test_seq1 Another test sequence. Always Non-NULL.
+ * 
+ * @return Whether or not `test_seq0` is semantically equal to `test_seq1`.
+ */
+bool bp_test_seq_equals(const bp_test_seq_t *test_seq0, const bp_test_seq_t *test_seq1);
+
 
 #ifndef BP_TEST_COMMON_CTX_MAP_CAP
 /**
@@ -98,6 +132,21 @@ struct bp_test_context_t {
      *      up in any way!
      */
     bp_test_logger_t * const lgr;
+
+    /**
+     * @brief The test sequence being executed.
+     */
+    const bp_test_seq_t *seq;
+
+    /**
+     * @brief The test step being executed.
+     */
+    const bp_test_step_t *step;
+
+    /**
+     * @brief The index of the test step in `seq`.
+     */
+    size_t step_index;
 
     /**
      * @brief test context key value map.
@@ -136,8 +185,25 @@ struct bp_test_context_t {
  *
  * @param ctx   The context to initialize. Always Non-NULL.
  * @param lgr   The logger to use during test step execution.
+ *
+ * @warning     This does not set, `seq`, `step`, `step_index`, or `jb`.
  */
 void bp_test_context_init(bp_test_context_t *ctx, bp_test_logger_t *lgr);
+
+/**
+ * @brief Safely set the sequence of `ctx`.
+ */
+static inline void bp_test_context_set_seq(bp_test_context_t *ctx, bp_test_seq_t *seq) {
+    ctx->seq = seq;
+}
+
+/**
+ * @brief Safeley set the step of `ctx`.
+ */
+static inline void bp_test_context_set_step(bp_test_context_t *ctx, bp_test_step_t *step, size_t step_index) {
+    ctx->step = step;
+    ctx->step_index = step_index;
+}
 
 /**
  * @brief Store a key value pair inside the context's static map.
@@ -222,7 +288,7 @@ static inline void bp_test_context_fail(bp_test_context_t *ctx) {
 #endif
 
 /**
- * @brief Variadic wrapper around `bp_test_context_t::log`.
+ * @brief Variadic wrapper around `ctx->lgr`.
  *
  * It is advised that you always use helper macros below for logging!
  *
@@ -251,20 +317,15 @@ void bp_test_context_logf(bp_test_context_t *ctx, bp_test_log_level_t ll, unsign
 #define BP_TEST_DEBUG(ctx, fmt, ...) \
     bp_test_context_logf(ctx, BP_TEST_LOG_LEVEL_DEBUG, __LINE__, __func__, fmt, ##__VA_ARGS__)
 
-// IDK, this is all kinda fucked up IMO?
-// Ehhh.. I mean, it's not so bad... 
-// There can be some default logging functions maybe?
-// Or maybe a default context?
-// Would that be so bad IMO?
-// Maybe the context should instead *hold* an ouptut helper?
-// This helper need not know anything about the context really?
-// Context this way need not be a base class at all?
-// I think this would be an example of composition vs inheritence.
-// The outputter could decide what to do in certain situations?
-// Context can be entirely concrete then?
-// I actually kinda like that idea...?
-// A test logger? Can exit/enter a step and a sequence? The context need not know too much
-// about the logger's inner workings so much?
+// IDK, I mean is this even really enough information?
+// Maybe we should have some sort of test position tbh?
+// Maybe that would make things make more sense?
+// IDK, I am having trouble focusing at the moment...
+// Test position could be cool?
+// We could advance the position? Instead of setting it manually tbh..
+// That might be better imo... Keep things the way they are for the most part?
+bp_test_step_action_t 
+
 /**
  * @brief execute a single test step.
  *
@@ -276,35 +337,5 @@ void bp_test_context_logf(bp_test_context_t *ctx, bp_test_log_level_t ll, unsign
 bp_test_step_action_t bp_test_step_execute(const bp_test_step_t *step, bp_test_context_t *ctx);
 
 // I guess some random type shi idk...
-typedef struct bp_test_seq_t {
-    /**
-     * @brief Name of the full test sequence.
-     */
-    const char *name; 
-
-    /**
-     * @brief A NULL terminated table of pointers to the steps of this sequence.
-     */
-    const bp_test_step_t * const *steps;
-} bp_test_seq_t;
-
-/**
- * @brief Compute the hash of a test sequence.
- *
- * @param test_seq The test sequence to hash. Always Non-NULL.
- *
- * @return A combination of the hash value of all steps.
- */
-unsigned int bp_test_seq_hash(const bp_test_seq_t *test_seq);
-
-/**
- * @brief Compare two test sequences for equality.
- *
- * @param test_seq0 A test sequence. Always Non-NULL.
- * @param test_seq1 Another test sequence. Always Non-NULL.
- * 
- * @return Whether or not `test_seq0` is semantically equal to `test_seq1`.
- */
-bool bp_test_seq_equals(const bp_test_seq_t *test_seq0, const bp_test_seq_t *test_seq1);
 
 #endif

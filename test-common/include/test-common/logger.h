@@ -19,13 +19,6 @@ struct bp_test_logger_impl_t {
     /**
      * OPTIONAL
      *
-     * @see `bp_test_logger_deinit`.
-     */
-    void (*deinit)(bp_test_logger_t *logger);
-
-    /**
-     * OPTIONAL
-     *
      * @see `bp_test_logger_on_enter_seq`.
      */
     void (*on_enter_seq)(bp_test_logger_t *lgr, const bp_test_seq_t *seq);
@@ -69,13 +62,6 @@ struct bp_test_logger_impl_t {
  * @param impl      The implementation. Always Non-NULL.
  */
 void bp_test_logger_init_base(bp_test_logger_t *lgr, const bp_test_logger_impl_t *impl);
-
-/**
- * @brief Virtual deinitializer.
- *
- * @param logger    The logger to deinitialize.
- */
-void bp_test_logger_deinit(bp_test_logger_t *lgr);
 
 /**
  * @brief Callback which is executed right before a test sequence is entered.

@@ -38,6 +38,7 @@ typedef uint8_t bp_test_log_level_t;
 
 typedef struct bp_test_step_t bp_test_step_t;
 typedef struct bp_test_seq_t bp_test_seq_t;
+typedef struct bp_test_pos_t bp_test_pos_t;
 typedef struct bp_test_context_t bp_test_context_t;
 typedef struct bp_test_logger_t bp_test_logger_t;
 

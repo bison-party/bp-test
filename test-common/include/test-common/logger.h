@@ -28,14 +28,14 @@ struct bp_test_logger_impl_t {
      *
      * @see `bp_test_logger_on_enter_step`.
      */
-    void (*on_enter_step)(bp_test_logger_t *lgr, const bp_test_seq_t *seq, const bp_test_step_t *step, size_t step_index);
+    void (*on_enter_step)(bp_test_logger_t *lgr, const bp_test_pos_t *pos);
 
     /**
      * OPTIONAL
      *
      * @see `bp_test_logger_log_from_test_step`.
      */
-    void (*log_from_test_step)(bp_test_logger_t *lgr, const bp_test_seq_t *seq, const bp_test_step_t *step, size_t step_index, 
+    void (*log_from_test_step)(bp_test_logger_t *lgr, const bp_test_pos_t *pos, 
             bp_test_log_level_t ll, unsigned int line, const char *func, const char *msg);
 
     /**
@@ -43,7 +43,7 @@ struct bp_test_logger_impl_t {
      *
      * @see `bp_test_logger_on_exit_step`.
      */
-    void (*on_exit_step)(bp_test_logger_t *lgr, const bp_test_seq_t *seq, const bp_test_step_t *step, size_t step_index,
+    void (*on_exit_step)(bp_test_logger_t *lgr, const bp_test_pos_t *pos,
             bp_test_step_action_t result);
 
     /**
@@ -51,7 +51,7 @@ struct bp_test_logger_impl_t {
      *
      * @see `bp_test_logger_on_exit_seq`.
      */
-    void (*on_exit_seq)(bp_test_logger_t *lgr, const bp_test_seq_t *seq, const bp_test_step_t *step, size_t step_index,
+    void (*on_exit_seq)(bp_test_logger_t *lgr, const bp_test_pos_t *pos,
             bp_test_step_action_t result);
 };
 
@@ -79,14 +79,11 @@ static inline void bp_test_logger_on_enter_seq(bp_test_logger_t *lgr, const bp_t
  * @brief Callback which is executed right before a test step is entered.
  *
  * @param lgr           The test logger. Alway Non-NULL.
- * @param seq           The sequence currently being executed. Always Non-NULL.
- * @param step          The step about to be entered. Always Non-NULL.
- * @param step_index    The index of the step within the sequence. This is really just
- *                      for convenience.
+ * @param pos           The test position of the step which about to be entered. Always Non-NULL.
  */
-static inline void bp_test_logger_on_enter_step(bp_test_logger_t *lgr, const bp_test_seq_t *seq, const bp_test_step_t *step, size_t step_index) {
+static inline void bp_test_logger_on_enter_step(bp_test_logger_t *lgr, const bp_test_pos_t *pos) {
     if (lgr->impl->on_enter_step) {
-        lgr->impl->on_enter_step(lgr, seq, step, step_index); 
+        lgr->impl->on_enter_step(lgr, pos); 
     }
 }
 
@@ -94,19 +91,16 @@ static inline void bp_test_logger_on_enter_step(bp_test_logger_t *lgr, const bp_
  * @brief Logging endpoint which is useable from within an executing test step.
  *
  * @param lgr           This logger. Always Non-NULL.
- * @param seq           The test sequence being executed. Always Non-NULL.
- * @param step          The step about to be entered. Always Non-NULL.
- * @param step_index    The index of the step within the sequence. This is really just
- *                      for convenience.
+ * @param pos           The test position of the step currently being executed. Always Non-NULL.
  * @param ll            The log level.
  * @param line          The line number of the log call.
  * @param func          The name of the function containing the line call. Always Non-NULL.
  * @param msg           The message to log. Always Non-NULL.
  */
-static inline void bp_test_logger_log_from_test_step(bp_test_logger_t *lgr, const bp_test_seq_t *seq, const bp_test_step_t *step, size_t step_index,
+static inline void bp_test_logger_log_from_test_step(bp_test_logger_t *lgr, const bp_test_pos_t *pos,
         bp_test_log_level_t ll, unsigned int line, const char *func, const char *msg) {
     if (lgr->impl->log_from_test_step) {
-        lgr->impl->log_from_test_step(lgr, seq, step, step_index, ll, line, func, msg);
+        lgr->impl->log_from_test_step(lgr, pos, ll, line, func, msg);
     }
 }
 
@@ -114,16 +108,13 @@ static inline void bp_test_logger_log_from_test_step(bp_test_logger_t *lgr, cons
  * @brief Callback which is executed right after a step is exited.
  *
  * @param lgr           The test logger. Alway Non-NULL.
- * @param seq           The test sequence being executed. Always Non-NULL.
- * @param step          The step which just exited. Always Non-NULL.
- * @param step_index    The index of the step within the sequence. This is really just
- *                      for convenience.
+ * @param pos           The test position of the step which just executed. Always Non-NULL.
  * @param result        The resulting action of the test step.
  */
-static inline void bp_test_logger_on_exit_step(bp_test_logger_t *lgr, const bp_test_seq_t *seq, const bp_test_step_t *step, size_t step_index,
+static inline void bp_test_logger_on_exit_step(bp_test_logger_t *lgr, const bp_test_pos_t *pos,
         bp_test_step_action_t result) {
     if (lgr->impl->on_exit_step) {
-        lgr->impl->on_exit_step(lgr, seq, step, step_index, result);
+        lgr->impl->on_exit_step(lgr, pos, result);
     }
 }
 
@@ -131,18 +122,16 @@ static inline void bp_test_logger_on_exit_step(bp_test_logger_t *lgr, const bp_t
  * @brief Callback which is executed right after a test sequence is exited.
  *
  * @param lgr           The test logger. Alway Non-NULL.
- * @param seq           The sequence which just exited.
- * @param step          The last step which exited during the test sequence.
- * @param step_index    The index of the last step which exited during the test sequence.
+ * @param pos           The test position of the last step which executed. Always non-NULL.
  * @param result        The result of the last step which exited during the test sequence.
  *
  * __NOTE__ `step`, `step_index`, and `result` are really just for convenience here.
  * They just help with when a sequence exits early due to either an early pass or a failure.
  */
-static inline void bp_test_logger_on_exit_seq(bp_test_logger_t *lgr, const bp_test_seq_t *seq, const bp_test_step_t *step,
-        size_t step_index, bp_test_step_action_t result) {
+static inline void bp_test_logger_on_exit_seq(bp_test_logger_t *lgr, const bp_test_pos_t *pos,
+        bp_test_step_action_t result) {
     if (lgr->impl->on_exit_seq) {
-        lgr->impl->on_exit_seq(lgr, seq, step, step_index, result);
+        lgr->impl->on_exit_seq(lgr, pos, result);
     }
 }
 

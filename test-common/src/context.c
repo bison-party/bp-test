@@ -201,7 +201,7 @@ void bp_test_context_logf(bp_test_context_t *ctx, bp_test_log_level_t ll, unsign
         bp_test_vsnprintf(buf, BP_TEST_COMMON_LOGF_BUFFER_CAP, fmt, vargs);
         va_end(vargs);
 
-        bp_test_logger_log_from_test_step(ctx->lgr, ctx->seq, ctx->step, ctx->step_index,
+        bp_test_logger_log_from_test_step(ctx->lgr, &(ctx->pos),
                 ll, line, func, buf);
     }
 

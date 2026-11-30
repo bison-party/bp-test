@@ -10,6 +10,30 @@ void bp_test_context_init(bp_test_context_t *ctx, bp_test_logger_t *lgr) {
     }
 }
 
+void bp_test_context_init_pos(bp_test_context_t *ctx, const bp_test_seq_t *seq) {
+    ctx->pos = (bp_test_pos_t) {
+        .seq = seq,
+        .step = seq->steps[0],
+        .step_index = 0
+    };
+}
+
+const bp_test_pos_t *bp_test_context_pos_get(bp_test_context_t *ctx) {
+    if (ctx->pos.step) {
+        return &(ctx->pos);
+    }
+
+    return NULL;
+}
+
+const bp_test_pos_t *bp_test_context_pos_next(bp_test_context_t *ctx) {
+    if (bp_test_pos_next(&(ctx->pos))) {
+        return &(ctx->pos);
+    }
+
+    return NULL;
+}
+
 /**
  * @brief Hash a string.
  *

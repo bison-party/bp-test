@@ -2,6 +2,7 @@
 #define BP_TEST_COMMON_CONTEXT_H
 
 #include "test-common/fwd.h"
+#include "test-common/seq.h"
 #include <stddef.h>
 #include <setjmp.h>
 #include <stdbool.h>
@@ -31,19 +32,9 @@ struct bp_test_context_t {
     bp_test_logger_t * const lgr;
 
     /**
-     * @brief The test sequence being executed.
+     * @brief The position of the executing test sequence.
      */
-    const bp_test_seq_t *seq;
-
-    /**
-     * @brief The test step being executed.
-     */
-    const bp_test_step_t *step;
-
-    /**
-     * @brief The index of the test step in `seq`.
-     */
-    size_t step_index;
+    bp_test_pos_t pos;
 
     /**
      * @brief test context key value map.
@@ -83,24 +74,43 @@ struct bp_test_context_t {
  * @param ctx   The context to initialize. Always Non-NULL.
  * @param lgr   The logger to use during test step execution.
  *
- * @warning     This does not set, `seq`, `step`, `step_index`, or `jb`.
+ * @warning     This leaves both the test position and jump buffer in an undefined state!
  */
 void bp_test_context_init(bp_test_context_t *ctx, bp_test_logger_t *lgr);
 
 /**
- * @brief Safely set the sequence of `ctx`.
+ * @brief Initialize a test context's position to the beginning of the given sequence.
+ *
+ * @param ctx The context. Always Non-NULL.
+ * @param seq The test sequence. Always Non-NULL.
  */
-static inline void bp_test_context_set_seq(bp_test_context_t *ctx, bp_test_seq_t *seq) {
-    ctx->seq = seq;
-}
+void bp_test_context_init_pos(bp_test_context_t *ctx, const bp_test_seq_t *seq);
 
 /**
- * @brief Safeley set the step of `ctx`.
+ * @brief Get a pointer to the test context's current position.
+ *
+ * @param ctx The context.
+ *
+ * @return  A pointer to the current position. `NULL` if `ctx`'s position points to its
+ *          sequence's NULL terminator.
+ *
+ * @warning `ctx` MUST have an initialized position before calling this function. Otherwise,
+ *          undefined behavior.
  */
-static inline void bp_test_context_set_step(bp_test_context_t *ctx, bp_test_step_t *step, size_t step_index) {
-    ctx->step = step;
-    ctx->step_index = step_index;
-}
+const bp_test_pos_t *bp_test_context_pos_get(bp_test_context_t *ctx);
+
+/**
+ * @brief Advance a context's test sequence position.
+ *
+ * @param ctx   The context. Always Non-NULL.
+ *
+ * @return  A pointer to the current test position AFTER advancing. `NULL` is returned if
+ *          there is no next step.
+ *
+ * @warning `ctx` MUST have an initialized position before calling this function. Otherwise,
+ *          undefined behavior.
+ */
+const bp_test_pos_t *bp_test_context_pos_next(bp_test_context_t *ctx);
 
 /**
  * @brief Store a key value pair inside the context's static map.

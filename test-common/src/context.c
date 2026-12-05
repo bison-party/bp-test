@@ -1,21 +1,19 @@
 
 #include "test-common/context.h"
 
-void bp_test_context_init(bp_test_context_t *ctx, bp_test_logger_t *lgr) {
+void bp_test_context_init(bp_test_context_t *ctx, bp_test_logger_t *lgr, const bp_test_seq_t *seq) {
     *(bp_test_logger_t **)&(ctx->lgr) = lgr;
 
-    for (size_t i = 0; i < BP_TEST_COMMON_CTX_MAP_CAP; i++) {
-        ctx->map[i].key = NULL;
-        ctx->map[i].value = NULL;
-    }
-}
-
-void bp_test_context_init_pos(bp_test_context_t *ctx, const bp_test_seq_t *seq) {
     ctx->pos = (bp_test_pos_t) {
         .seq = seq,
         .step = seq->steps[0],
         .step_index = 0
     };
+
+    for (size_t i = 0; i < BP_TEST_COMMON_CTX_MAP_CAP; i++) {
+        ctx->map[i].key = NULL;
+        ctx->map[i].value = NULL;
+    }
 }
 
 const bp_test_pos_t *bp_test_context_pos_get(bp_test_context_t *ctx) {

@@ -5,9 +5,16 @@
 #include "test-common/context.h"
 
 /**
- * @brief My back kinda hurts, imma take a break.
+ * @brief Execute a test sequence.
+ *
+ * @param[in] lgr           The logger to use.
+ * @param[in] seq           The test sequence to execute. Always Non-NULL.
+ * @param[out] final_pos    The position of the last step to execute. 
+ * @param[out] final_result The result of the last step to execute.
+ *
+ * @return `true` if and only if the test sequence succeeded.
  */
-bool bp_test_exec(const bp_test_seq_t *seq, bp_test_pos_t *final_pos, 
+bool bp_test_exec(bp_test_logger_t *lgr, const bp_test_seq_t *seq, bp_test_pos_t *final_pos, 
         bp_test_step_action_t *final_result);
 
 #endif

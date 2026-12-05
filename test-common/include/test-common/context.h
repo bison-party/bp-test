@@ -73,18 +73,11 @@ struct bp_test_context_t {
  *
  * @param ctx   The context to initialize. Always Non-NULL.
  * @param lgr   The logger to use during test step execution.
+ * @param seq   The test sequence this context is being used for. Always Non-NULL.
  *
  * @warning     This leaves both the test position and jump buffer in an undefined state!
  */
-void bp_test_context_init(bp_test_context_t *ctx, bp_test_logger_t *lgr);
-
-/**
- * @brief Initialize a test context's position to the beginning of the given sequence.
- *
- * @param ctx The context. Always Non-NULL.
- * @param seq The test sequence. Always Non-NULL.
- */
-void bp_test_context_init_pos(bp_test_context_t *ctx, const bp_test_seq_t *seq);
+void bp_test_context_init(bp_test_context_t *ctx, bp_test_logger_t *lgr, const bp_test_seq_t *seq);
 
 /**
  * @brief Get a pointer to the test context's current position.
@@ -93,9 +86,6 @@ void bp_test_context_init_pos(bp_test_context_t *ctx, const bp_test_seq_t *seq);
  *
  * @return  A pointer to the current position. `NULL` if `ctx`'s position points to its
  *          sequence's NULL terminator.
- *
- * @warning `ctx` MUST have an initialized position before calling this function. Otherwise,
- *          undefined behavior.
  */
 const bp_test_pos_t *bp_test_context_pos_get(bp_test_context_t *ctx);
 
@@ -106,9 +96,6 @@ const bp_test_pos_t *bp_test_context_pos_get(bp_test_context_t *ctx);
  *
  * @return  A pointer to the current test position AFTER advancing. `NULL` is returned if
  *          there is no next step.
- *
- * @warning `ctx` MUST have an initialized position before calling this function. Otherwise,
- *          undefined behavior.
  */
 const bp_test_pos_t *bp_test_context_pos_next(bp_test_context_t *ctx);
 

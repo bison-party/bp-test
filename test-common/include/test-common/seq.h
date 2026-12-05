@@ -38,7 +38,7 @@ struct bp_test_step_t {
     const bp_test_cookie_impl_t *cookie_impl;
 
     /**
-     * @brief The test step.
+     * @brief The test step routine.
      *
      * @param[in] ctx       The test context.
      * @param[in] cookie    The stateless cookie.
@@ -46,12 +46,12 @@ struct bp_test_step_t {
      * The actual test step behavior must __ONLY__ either accept no cookie at all, or 
      * cookies of the same type!
      *
-     * Formally, if `step_a->bp_test_step == step_b->bp_test_step` then
+     * Formally, if `step_a->routine == step_b->routine` then
      * `step_a->cookie_impl == step_b->cookie_impl`.
      *
      * @return Action code describing what to do after this step completes.
      */
-    bp_test_step_action_t (*bp_test_step)(bp_test_context_t *ctx, const void *cookie);
+    bp_test_step_action_t (*routine)(bp_test_context_t *ctx, const void *cookie);
 };
 
 /**

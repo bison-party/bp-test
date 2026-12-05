@@ -10,14 +10,7 @@ unsigned int bp_test_step_hash(const bp_test_step_t *test_step) {
     unsigned int fhv = (unsigned int)hv;
 
     if (test_step->cookie) {
-        unsigned int cookie_hash;
-
-        if (test_step->cookie_impl->hash) {
-            cookie_hash = test_step->cookie_impl->hash(test_step->cookie);
-        } else {
-            cookie_hash = BP_TEST_COMMON_COOKIE_DEFAULT_IMPL.hash(test_step->cookie);
-        }
-
+        unsigned int cookie_hash = bp_test_cookie_hash(test_step->cookie, test_step->cookie_impl);
         fhv = (31 * fhv) + cookie_hash;
     }
 
@@ -29,7 +22,7 @@ bool bp_test_step_equals(const bp_test_step_t *test_step0, const bp_test_step_t 
         return true;
     }
 
-    if (test_step0->bp_test_step != test_step1->bp_test_step) {
+    if (test_step0->routine != test_step1->routine) {
         return false; 
     }
 
@@ -46,11 +39,7 @@ bool bp_test_step_equals(const bp_test_step_t *test_step0, const bp_test_step_t 
     // both accept a NULL cookie and a Non-NULL cookie. The handler must ALWAYS accept 
     // two cookies of the same type.
 
-    if (test_step0->cookie_impl && test_step0->cookie_impl->equals) {
-        return test_step0->cookie_impl->equals(test_step0->cookie, test_step1->cookie);
-    }
-
-    return BP_TEST_COMMON_COOKIE_DEFAULT_IMPL.equals(test_step0->cookie, test_step1->cookie);
+    return bp_test_cookie_equals(test_step0->cookie, test_step1->cookie, test_step0->cookie_impl);
 }
 
 unsigned int bp_test_seq_hash(const bp_test_seq_t *test_seq) {
@@ -96,41 +85,3 @@ bool bp_test_pos_next(bp_test_pos_t *pos) {
     pos->step = pos->seq->steps[++(pos->step_index)];
     return pos->step != NULL;
 }
-
-/*
-bp_test_step_action_t bp_test_step_execute(const bp_test_step_t *step, bp_test_context_t *ctx) {
-    if (ctx->impl->on_enter_step) {
-        ctx->impl->on_enter_step(ctx, step);
-    }
-
-    bp_test_step_action_t result;
-
-    switch (bp_test_context_setjmp(ctx)) {
-    case 0: 
-        result = step->bp_test_step(ctx, step->cookie);
-        break;
-
-    case BP_TEST_STEP_ACTION_CONTINUE:
-        result = BP_TEST_STEP_ACTION_CONTINUE;
-        break;
-
-    case BP_TEST_STEP_ACTION_EARLY_PASS:
-        result = BP_TEST_STEP_ACTION_EARLY_PASS;
-        break;
-
-    case BP_TEST_STEP_ACTION_FAIL:
-    default:
-        result = BP_TEST_STEP_ACTION_FAIL;
-        break;
-    }
-
-    if (ctx->impl->on_exit_step) {
-        ctx->impl->on_exit_step(ctx, step, result);    
-    }
-
-    return result;
-}
-*/
-
-
-

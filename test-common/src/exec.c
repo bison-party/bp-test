@@ -3,7 +3,10 @@
 bool bp_test_exec(bp_test_logger_t *lgr, const bp_test_seq_t *seq, bp_test_pos_t *final_pos, 
         bp_test_step_action_t *final_result) {
 
-    bp_test_context_t ctx;
+    bp_test_context_t ctx = {0};
+    bp_test_context_init(&ctx, lgr, seq);
+
+    bp_test_logger_on_enter_seq(lgr, seq);
 
     return false;
 }

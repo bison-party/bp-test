@@ -149,6 +149,24 @@ void *bp_test_context_get(bp_test_context_t *ctx, const char *key);
     setjmp((ctx)->jb)
 
 /**
+ * @brief Context wrapper around `bp_test_logger_on_enter_seq`.
+ */
+static inline void bp_test_context_on_enter_seq(bp_test_context_t *ctx) {
+    if (ctx->lgr) {
+        bp_test_logger_on_enter_seq(ctx->lgr, ctx->pos.seq);
+    }
+}
+
+/**
+ * @brief Context wrapper around `bp_test_logger_on_enter_step`.
+ */
+static inline void bp_test_context_on_enter_step(bp_test_context_t *ctx) {
+    if (ctx->lgr) {
+        bp_test_logger_on_enter_step(ctx->lgr, &(ctx->pos));
+    }
+}
+
+/**
  * @brief Leave a test step early.
  *
  * This should only ever be called from within a test step!
@@ -210,5 +228,23 @@ void bp_test_context_logf(bp_test_context_t *ctx, bp_test_log_level_t ll, unsign
 
 #define BP_TEST_DEBUG(ctx, fmt, ...) \
     bp_test_context_logf(ctx, BP_TEST_LOG_LEVEL_DEBUG, __LINE__, __func__, fmt, ##__VA_ARGS__)
+
+/**
+ * @brief Context wrapper around `bp_test_logger_on_exit_step`.
+ */
+static inline void bp_test_context_on_exit_step(bp_test_context_t *ctx, bp_test_step_action_t result) {
+    if (ctx->lgr) {
+        bp_test_logger_on_exit_step(ctx->lgr, &(ctx->pos), result);
+    }
+}
+
+/**
+ * @brief Context wrapper around `bp_test_logger_on_exit_seq`.
+ */
+static inline void bp_test_context_on_exit_seq(bp_test_context_t *ctx, bp_test_step_action_t result) {
+    if (ctx->lgr) {
+        bp_test_logger_on_exit_seq(ctx->lgr, &(ctx->pos), result);
+    }
+}
 
 #endif

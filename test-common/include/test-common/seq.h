@@ -17,7 +17,7 @@
  */
 struct bp_test_step_t {
     /**
-     * @brief Name of the test step.
+     * @brief Name of the test step. Always Non-NULL.
      */
     const char *name;
 
@@ -29,16 +29,12 @@ struct bp_test_step_t {
     /**
      * @brief An optional cookie implementation for `cookie`.
      *
-     * If `cookie` is provided, but `cookie_impl` is not, this is OK! In this case, whichever
-     * endpoints are not provided will be substituted with those found in 
-     * `BP_TEST_COMMON_COOKIE_DEFAULT_IMPL`.
-     *
      * If `cookie_impl` is provided, `cookie` __MUST__ be Non-NULL.
      */
     const bp_test_cookie_impl_t *cookie_impl;
 
     /**
-     * @brief The test step routine.
+     * @brief The test step routine. Always Non-NULL.
      *
      * @param[in] ctx       The test context.
      * @param[in] cookie    The stateless cookie.
@@ -79,15 +75,24 @@ bool bp_test_step_equals(const bp_test_step_t *test_step0, const bp_test_step_t 
  */
 struct bp_test_seq_t {
     /**
-     * @brief Name of the full test sequence.
+     * @brief Name of the full test sequence. Always Non-NULL.
      */
     const char *name; 
 
     /**
-     * @brief A NULL terminated table of pointers to the steps of this sequence.
+     * @brief A NULL terminated table of pointers to the steps of this sequence. Always Non-NULL.
+     *
+     * @warning A test sequence __CAN__ be empty. In this case `steps` must point to a table
+     *          containing just the NULL terminator.
      */
     const bp_test_step_t * const *steps;
 };
+
+/**
+ * @brief   A pointer to a table which holds just a NULL pointer. This is included for convenience.
+ *          Use this set of steps when you want to create a sequence with no steps. 
+ */
+extern const bp_test_step_t * const *BP_TEST_NO_STEPS;
 
 /**
  * @brief Compute the hash of a test sequence.
@@ -144,5 +149,16 @@ struct bp_test_pos_t {
  *          `true` is returned.
  */
 bool bp_test_pos_next(bp_test_pos_t *pos);
+
+/**
+ * @brief Is there a test step after the one pointed to by `pos`?
+ *
+ * @param pos   Always Non-NULL.
+ *
+ * @return  `false` if `pos` already points to the final step.
+ *          `false` if `pos->step` is already NULL.
+ *          Otherwise, `true`.
+ */
+bool bp_test_pos_has_next(const bp_test_pos_t *pos);
 
 #endif

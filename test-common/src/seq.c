@@ -1,7 +1,7 @@
 #include "test-common/seq.h"
 
 unsigned int bp_test_step_hash(const bp_test_step_t *test_step) {
-    uintptr_t hv = (uintptr_t)(test_step->bp_test_step);
+    uintptr_t hv = (uintptr_t)(test_step->routine);
 
     hv = ((hv >> 16) ^ hv) * 987821;
     hv = ((hv >> 16) ^ hv) * 987869;
@@ -41,6 +41,11 @@ bool bp_test_step_equals(const bp_test_step_t *test_step0, const bp_test_step_t 
 
     return bp_test_cookie_equals(test_step0->cookie, test_step1->cookie, test_step0->cookie_impl);
 }
+
+static const bp_test_step_t *_BP_TEST_NO_STEPS[1] = {
+    NULL
+};
+const bp_test_step_t * const *BP_TEST_NO_STEPS = _BP_TEST_NO_STEPS;
 
 unsigned int bp_test_seq_hash(const bp_test_seq_t *test_seq) {
     unsigned int hv = 23;
@@ -84,4 +89,12 @@ bool bp_test_pos_next(bp_test_pos_t *pos) {
 
     pos->step = pos->seq->steps[++(pos->step_index)];
     return pos->step != NULL;
+}
+
+bool bp_test_pos_has_next(const bp_test_pos_t *pos) {
+    if (!(pos->step)) {
+        return false;
+    }
+
+    return pos->seq->steps[pos->step_index + 1] != NULL;
 }

@@ -18,6 +18,11 @@ typedef struct bp_test_context_impl_t bp_test_context_impl_t;
 
 /**
  * @brief The context passed between test steps during test execution.
+ *
+ * @warning A test context exposes many different endpoints. __HOWEVER__ only a subset
+ *          should only ever be used during the execution of a test step.
+ *          Functions below with the __TEST STEP SAFE__ label can be called within a step's
+ *          routine. Other functions should __NEVER__ be called within a step's routine.
  */
 struct bp_test_context_t {
     /**
@@ -75,19 +80,25 @@ struct bp_test_context_t {
  * @param lgr   The logger to use during test step execution.
  * @param seq   The test sequence this context is being used for. Always Non-NULL.
  *
- * @warning     This leaves both the test position and jump buffer in an undefined state!
+ * @warning     This leaves the jump buffer in an undefined state!
  */
 void bp_test_context_init(bp_test_context_t *ctx, bp_test_logger_t *lgr, const bp_test_seq_t *seq);
 
 /**
- * @brief Get a pointer to the test context's current position.
+ * @brief Get a pointer to the test context's current position. __TEST STEP SAFE__
  *
  * @param ctx The context.
  *
  * @return  A pointer to the current position. `NULL` if `ctx`'s position points to its
  *          sequence's NULL terminator.
  */
-const bp_test_pos_t *bp_test_context_pos_get(bp_test_context_t *ctx);
+static inline const bp_test_pos_t *bp_test_context_pos_get(bp_test_context_t *ctx) {
+    if (ctx->pos.step) {
+        return &(ctx->pos);
+    }
+
+    return NULL;
+}
 
 /**
  * @brief Advance a context's test sequence position.
@@ -97,10 +108,17 @@ const bp_test_pos_t *bp_test_context_pos_get(bp_test_context_t *ctx);
  * @return  A pointer to the current test position AFTER advancing. `NULL` is returned if
  *          there is no next step.
  */
-const bp_test_pos_t *bp_test_context_pos_next(bp_test_context_t *ctx);
+static inline const bp_test_pos_t *bp_test_context_pos_next(bp_test_context_t *ctx) {
+    if (bp_test_pos_next(&(ctx->pos))) {
+        return &(ctx->pos);
+    }
+
+    return NULL;
+}
+
 
 /**
- * @brief Store a key value pair inside the context's static map.
+ * @brief Store a key value pair inside the context's static map. __TEST STEP SAFE__
  *
  * @param ctx   The context. Always Non-NULL.
  * @param key   The string key. 
@@ -116,7 +134,7 @@ const bp_test_pos_t *bp_test_context_pos_next(bp_test_context_t *ctx);
 bool bp_test_context_put(bp_test_context_t *ctx, const char *key, void *value);
 
 /**
- * @brief Remove a key from the context's static map.
+ * @brief Remove a key from the context's static map. __TEST STEP SAFE__
  *
  * @param ctx   The context. Always Non-NULL.
  * @param key   The key to remove. 
@@ -129,7 +147,7 @@ bool bp_test_context_put(bp_test_context_t *ctx, const char *key, void *value);
 bool bp_test_context_remove(bp_test_context_t *ctx, const char *key);
 
 /**
- * @brief Get a value from the context's static map.
+ * @brief Get a value from the context's static map. __TEST STEP SAFE__
  *
  * @param ctx   The context. Always Non-NULL.
  * @param key   The key to lookup.
@@ -167,7 +185,7 @@ static inline void bp_test_context_on_enter_step(bp_test_context_t *ctx) {
 }
 
 /**
- * @brief Leave a test step early.
+ * @brief Leave a test step early. __TEST STEP SAFE__
  *
  * This should only ever be called from within a test step!
  *
@@ -200,7 +218,7 @@ static inline void bp_test_context_fail(bp_test_context_t *ctx) {
 #endif
 
 /**
- * @brief Variadic wrapper around `ctx->lgr`.
+ * @brief Variadic wrapper around `ctx->lgr`. __TEST STEP SAFE__
  *
  * It is advised that you always use helper macros below for logging!
  *
@@ -240,10 +258,17 @@ static inline void bp_test_context_on_exit_step(bp_test_context_t *ctx, bp_test_
 
 /**
  * @brief Context wrapper around `bp_test_logger_on_exit_seq`.
+ *
+ * __NOTE__ If `ctx->pos` points to the NULL terminator, this function passes `(NULL, CONTINUE)`
+ * to the logger for paramaters `(pos, result)`. As noted in `seq.h` and `logger.h`, this
+ * is done to account for sequences which have no steps.
  */
 static inline void bp_test_context_on_exit_seq(bp_test_context_t *ctx, bp_test_step_action_t result) {
     if (ctx->lgr) {
-        bp_test_logger_on_exit_seq(ctx->lgr, &(ctx->pos), result);
+        const bp_test_pos_t *pos = bp_test_context_pos_get(ctx);
+
+        // Remeber that for `on_exit_seq`, the passed position should be `NULL` if no steps ran.
+        bp_test_logger_on_exit_seq(ctx->lgr, pos, pos ? result : BP_TEST_STEP_ACTION_CONTINUE);
     }
 }
 

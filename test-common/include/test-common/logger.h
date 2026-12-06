@@ -58,7 +58,7 @@ struct bp_test_logger_impl_t {
 /**
  * @brief Initialize the bp test logger base class.
  *
- * @param logger    The logger to initialize. Always Non-NULL.
+ * @param lgr    The logger to initialize. Always Non-NULL.
  * @param impl      The implementation. Always Non-NULL.
  */
 void bp_test_logger_init_base(bp_test_logger_t *lgr, const bp_test_logger_impl_t *impl);
@@ -122,11 +122,12 @@ static inline void bp_test_logger_on_exit_step(bp_test_logger_t *lgr, const bp_t
  * @brief Callback which is executed right after a test sequence is exited.
  *
  * @param lgr           The test logger. Alway Non-NULL.
- * @param pos           The test position of the last step which executed. Always non-NULL.
+ * @param pos           The test position of the last step which executed.
  * @param result        The result of the last step which exited during the test sequence.
  *
- * __NOTE__ `step`, `step_index`, and `result` are really just for convenience here.
- * They just help with when a sequence exits early due to either an early pass or a failure.
+ * @warning Note that `pos` is __OPTIONAL__ here. This is to cover the case where a sequence with
+ *          no steps is executed. In this case, `pos` must be `NULL` and `result` must
+ *          be `BP_TEST_STEP_ACTION_CONTINUE`.
  */
 static inline void bp_test_logger_on_exit_seq(bp_test_logger_t *lgr, const bp_test_pos_t *pos,
         bp_test_step_action_t result) {

@@ -8,16 +8,24 @@ bool bp_test_exec(bp_test_logger_t *lgr, const bp_test_seq_t *seq, bp_test_pos_t
 
     bp_test_context_on_enter_seq(&ctx);
 
-    const bp_test_pos_t *pos;
+    const bp_test_pos_t *pos = bp_test_context_pos_get(&ctx);
 
-    while ((pos = bp_test_context_pos_get(&ctx))) {
-        bp_test_context_on_enter_step(&ctx); 
+    if (!pos) {
+        // The `result` parameter will be ignored int his case as `pos` is `NULL`.
+        // Still passing `BP_TEST_STEP_ACTION_CONTINUE` here slightly redundantly
+        // just to remind us all that a sequence with no steps is an automatic pass!
+        bp_test_context_on_exit_seq(&ctx, BP_TEST_STEP_ACTION_CONTINUE);
+        return true;
+    }
 
+    while (true) {
         bp_test_step_action_t result;
+
+        bp_test_context_on_enter_step(&ctx); 
 
         switch (bp_test_context_setjmp(&ctx)) {
         case 0: 
-            result = pos->step->bp_test_step(&ctx, pos->step->cookie);
+            result = pos->step->routine(&ctx, pos->step->cookie);
             break;
 
         case BP_TEST_STEP_ACTION_CONTINUE:
@@ -33,9 +41,16 @@ bool bp_test_exec(bp_test_logger_t *lgr, const bp_test_seq_t *seq, bp_test_pos_t
             result = BP_TEST_STEP_ACTION_FAIL;
             break;
         }
-    }
 
-    return false;
+        bp_test_context_on_exit_step(&ctx, result);
+
+        if (!bp_test_pos_has_next(pos)) {
+            bp_test_context_on_exit_seq(&ctx, result);
+            return bp_test_step_action_is_pass(result);
+        }
+
+        bp_test_context_pos_next(&ctx);
+    };
 }
 
 

@@ -15,6 +15,19 @@ bool bp_test_exec(bp_test_logger_t *lgr, const bp_test_seq_t *seq, bp_test_pos_t
         // Still passing `BP_TEST_STEP_ACTION_CONTINUE` here slightly redundantly
         // just to remind us all that a sequence with no steps is an automatic pass!
         bp_test_context_on_exit_seq(&ctx, BP_TEST_STEP_ACTION_CONTINUE);
+
+        if (final_pos) {
+            *final_pos = (bp_test_pos_t) {
+                .seq = seq,
+                .step = NULL,
+                .step_index = 0
+            };
+        }
+
+        if (final_result) {
+            *final_result = BP_TEST_STEP_ACTION_CONTINUE;
+        }
+
         return true;
     }
 
@@ -46,6 +59,15 @@ bool bp_test_exec(bp_test_logger_t *lgr, const bp_test_seq_t *seq, bp_test_pos_t
 
         if (!bp_test_pos_has_next(pos)) {
             bp_test_context_on_exit_seq(&ctx, result);
+
+            if (final_pos) {
+                *final_pos = *pos;
+            }
+
+            if (final_result) {
+                *final_result = BP_TEST_STEP_ACTION_CONTINUE;
+            }
+
             return bp_test_step_action_is_pass(result);
         }
 

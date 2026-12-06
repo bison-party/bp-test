@@ -16,22 +16,6 @@ void bp_test_context_init(bp_test_context_t *ctx, bp_test_logger_t *lgr, const b
     }
 }
 
-const bp_test_pos_t *bp_test_context_pos_get(bp_test_context_t *ctx) {
-    if (ctx->pos.step) {
-        return &(ctx->pos);
-    }
-
-    return NULL;
-}
-
-const bp_test_pos_t *bp_test_context_pos_next(bp_test_context_t *ctx) {
-    if (bp_test_pos_next(&(ctx->pos))) {
-        return &(ctx->pos);
-    }
-
-    return NULL;
-}
-
 /**
  * @brief Hash a string.
  *

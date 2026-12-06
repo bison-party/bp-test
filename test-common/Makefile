@@ -1,6 +1,10 @@
 ######################################## CONFIG_HDR Inputs #########################################
 
-# None
+# BP_TEST_COMMON_CTX_MAP_CAP (Optional)
+#  	The capcity of the static key value map within a `bp_test_context_t`.
+#
+# BP_TEST_COMMON_LOGF_BUFFER_CAP (Optional)
+#  	Static buffer size used within test logging function.
 
 ######################################## CONFIG_MK Inputs ##########################################
 

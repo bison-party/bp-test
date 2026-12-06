@@ -20,7 +20,7 @@ typedef struct bp_test_context_impl_t bp_test_context_impl_t;
  * @brief The context passed between test steps during test execution.
  *
  * @warning A test context exposes many different endpoints. __HOWEVER__ only a subset
- *          should only ever be used during the execution of a test step.
+ *          should ever be used during the execution of a test step.
  *          Functions below with the __TEST STEP SAFE__ label can be called within a step's
  *          routine. Other functions should __NEVER__ be called within a step's routine.
  */

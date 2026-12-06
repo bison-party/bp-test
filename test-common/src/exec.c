@@ -65,7 +65,7 @@ bool bp_test_exec(bp_test_logger_t *lgr, const bp_test_seq_t *seq, bp_test_pos_t
             }
 
             if (final_result) {
-                *final_result = BP_TEST_STEP_ACTION_CONTINUE;
+                *final_result = result;
             }
 
             return bp_test_step_action_is_pass(result);

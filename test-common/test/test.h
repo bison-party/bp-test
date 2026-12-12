@@ -9,12 +9,13 @@
  * The definitions in this file are meant to be extremely light weight and primitive.
  */
 
-static bool _tests_result = true;
+__attribute__ ((unused)) static bool _tests_result = true;
 
 static int (*_lf)(const char *fmt, ...) = NULL;
 static inline void setlogger(int (*lf)(const char *fmd, ...)) {
     _lf = lf;
 }
+
 #define TEST_LOG(fmt, ...) \
     do { \
         if (_lf) { \

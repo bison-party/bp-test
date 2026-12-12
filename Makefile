@@ -13,7 +13,6 @@ $(BP_TEST_COMMON_TEST_BIN): $(MOD_LIBS) $(MOD_TEST_LIBS)
 	$(call LINK_MSG,$@)
 	$Q$(COMPILER) $^ -o $@
 
-
 .PHONY: test-common-test 
 test-common-test: $(BP_TEST_COMMON_TEST_BIN)
 

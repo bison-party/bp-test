@@ -8,7 +8,9 @@
 
 ######################################## CONFIG_MK Inputs ##########################################
 
-# None
+# BP_TEST_COMMON_WITH_LIBC_MAIN (Optional)
+# 	If provided, the test archive will have `test/main.c` compiled in.
+#   This is a main function which runs the test-common test suite assuming a libc implementation.
 
 ####################################################################################################
 
@@ -20,7 +22,12 @@ GIT_TOP := $(shell git rev-parse --show-toplevel)
 BP_BUILD := $(GIT_TOP)/deps/bp-build
 
 C_SRC_NAMES := context cookie deps exec logger seq
+
 C_TEST_SRC_NAMES := 
+
+ifdef BP_TEST_COMMON_WITH_LIBC_MAIN
+C_TEST_SRC_NAMES += main
+endif
 
 CFLAGS := -Wall -Wextra -Wpedantic -Werror
 

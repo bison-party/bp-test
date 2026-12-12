@@ -6,3 +6,14 @@ MODS := $(abspath ./test-common)
 
 include $(BP_BUILD)/colors.mk
 include $(BP_BUILD)/make-c/project.mk
+
+BP_TEST_COMMON_TEST_BIN := $(BUILD_DIR)/test-common-test
+$(BP_TEST_COMMON_TEST_BIN): $(MOD_LIBS) $(MOD_TEST_LIBS)
+	@echo "$(HLINE)"
+	$(call LINK_MSG,$@)
+	$Q$(COMPILER) $^ -o $@
+
+
+.PHONY: test-common-test 
+test-common-test: $(BP_TEST_COMMON_TEST_BIN)
+

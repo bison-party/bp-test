@@ -80,7 +80,7 @@ static inline bool exit_suite(void) {
         return false;
     }
 
-    SUITE_LOG("%u out of %u tests PASSED\n", __curr_suite_tests, __curr_suite_tests);
+    SUITE_LOG("All %u tests PASSED\n",  __curr_suite_tests);
     return true;
 }
 

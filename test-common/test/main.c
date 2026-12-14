@@ -1,11 +1,9 @@
-#include "./test.h"
+#include "test-common/test/test.h"
 
 #include <stdio.h>
 
 int main(void) {
-    setlogger(printf);
-
-    TEST_LOG("Hello\n");
+    set_lf(printf);
 
     return 0;
 }

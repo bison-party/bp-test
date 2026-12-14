@@ -1,0 +1,87 @@
+#ifndef BP_TEST_COMMON_TEST_TEST_H
+#define BP_TEST_COMMON_TEST_TEST_H
+
+#include <stdbool.h>
+#include <stddef.h>
+
+/*
+ * @file test.h is an extremely simpe header only testing tool.
+ * It's used to thest the test-common logic itself!
+ */
+
+static int (*__lf)(const char *fmt, ...) = NULL;
+static inline void set_lf(int (*lf)(const char *fmt, ...)) {
+    __lf = lf;
+}
+
+static const char *__curr_test_name = NULL;
+static const char *__curr_suite_name = NULL;
+static unsigned int __curr_suite_fails = 0;
+static unsigned int __curr_suite_tests = 0;
+
+#define SUITE_LOG(fmt, ...) \
+    do { \
+        if (__lf) { \
+            __lf("[%s] " fmt, __curr_suite_name, ##__VA_ARGS__); \
+        } \
+    } while (0)
+
+#define TEST_LOG(fmt, ...) \
+    do { \
+        if (__lf) { \
+            __lf("[%s:%s] " fmt, __curr_suite_name, __curr_test_name, ##__VA_ARGS__); \
+        } \
+    } while (0)
+
+#define TEST_FAIL() \
+    return false
+
+#define TEST_SUCCEED() \
+    return true
+
+#define TEST_EXPECT_EQ(fmt, exp, act) \
+    do { \
+        if (exp != act) { \
+            TEST_LOG("Expected: " fmt ", Actual: " fmt "\n", (exp), (act)); \
+            TEST_FAIL(); \
+        } \
+    } while (0)
+
+#define TEST_EXPECT_EQ_UINT(exp, act)   TEST_EXPECT_EQ("%u", (exp), (act))
+#define TEST_EXPECT_EQ_INT(exp, act)    TEST_EXPECT_EQ("%d", (exp), (act))
+
+static inline void enter_suite(const char *suite_name) {
+    __curr_suite_name = suite_name;
+    __curr_suite_fails = 0;
+    __curr_suite_tests = 0;
+
+    SUITE_LOG("Entering Suite\n");
+}
+
+static inline bool run_test(const char *test_name, bool (*test)(void)) {
+    __curr_test_name = test_name;
+    SUITE_LOG("Entering test: %s\n", __curr_test_name);
+    bool test_result = test();
+    SUITE_LOG("Exiting test: %s (%s)\n", test_result ? "PASS" : "FAIL");
+
+    __curr_suite_tests++;
+    if (!test_result) {
+        __curr_suite_fails++;
+    }
+
+    return test_result;
+}
+
+#define RUN_TEST(test) run_test(#test, test)
+
+static inline bool exit_suite(void) {
+    if (__curr_suite_fails > 0) {
+        SUITE_LOG("%u out of %u tests FAILED\n", __curr_suite_fails, __curr_suite_tests); 
+        return false;
+    }
+
+    SUITE_LOG("%u out of %u tests PASSED\n", __curr_suite_tests, __curr_suite_tests);
+    return true;
+}
+
+#endif

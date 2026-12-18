@@ -29,7 +29,7 @@ static unsigned int __curr_suite_tests = 0;
 #define TEST_LOG(fmt, ...) \
     do { \
         if (__lf) { \
-            __lf("[%s:%s] " fmt, __curr_suite_name, __curr_test_name, ##__VA_ARGS__); \
+            __lf("[%s:%s:%u] " fmt, __curr_suite_name, __curr_test_name, __LINE__, ##__VA_ARGS__); \
         } \
     } while (0)
 

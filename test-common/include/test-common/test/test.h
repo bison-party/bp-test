@@ -9,7 +9,7 @@
  * It's used to thest the test-common logic itself!
  */
 
-static int (*__lf)(const char *fmt, ...) = NULL;
+extern int (*__lf)(const char *fmt, ...);
 static inline void set_lf(int (*lf)(const char *fmt, ...)) {
     __lf = lf;
 }
@@ -50,6 +50,14 @@ static unsigned int __curr_suite_tests = 0;
 #define TEST_EXPECT_EQ_UINT(exp, act)   TEST_EXPECT_EQ("%u", (exp), (act))
 #define TEST_EXPECT_EQ_INT(exp, act)    TEST_EXPECT_EQ("%d", (exp), (act))
 
+#define TEST_ASSERT_TRUE(cond) \
+    do { \
+        if (!(cond)) { \
+            TEST_LOG("Condition failed: %s\n", #cond); \
+            TEST_FAIL(); \
+        } \
+    } while (0)
+
 static inline void enter_suite(const char *suite_name) {
     __curr_suite_name = suite_name;
     __curr_suite_fails = 0;
@@ -62,7 +70,7 @@ static inline bool run_test(const char *test_name, bool (*test)(void)) {
     __curr_test_name = test_name;
     SUITE_LOG("Entering test: %s\n", __curr_test_name);
     bool test_result = test();
-    SUITE_LOG("Exiting test: %s (%s)\n", test_result ? "PASS" : "FAIL");
+    SUITE_LOG("Exiting test: %s (%s)\n", test_result ? "PASS" : "FAIL", __curr_test_name);
 
     __curr_suite_tests++;
     if (!test_result) {

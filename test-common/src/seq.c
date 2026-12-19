@@ -42,11 +42,6 @@ bool bp_test_step_equals(const bp_test_step_t *test_step0, const bp_test_step_t 
     return bp_test_cookie_equals(test_step0->cookie, test_step1->cookie, test_step0->cookie_impl);
 }
 
-static const bp_test_step_t *_BP_TEST_NO_STEPS[1] = {
-    NULL
-};
-const bp_test_step_t * const *BP_TEST_NO_STEPS = _BP_TEST_NO_STEPS;
-
 unsigned int bp_test_seq_hash(const bp_test_seq_t *test_seq) {
     unsigned int hv = 23;
 

@@ -58,6 +58,14 @@ static unsigned int __curr_suite_tests = 0;
         } \
     } while (0)
 
+#define TEST_ASSERT_FALSE(cond) \
+    do { \
+        if (cond) { \
+            TEST_LOG("Condition succeeded unexpectedly: %s\n", #cond); \
+            TEST_FAIL(); \
+        } \
+    } while (0)
+
 static inline void enter_suite(const char *suite_name) {
     __curr_suite_name = suite_name;
     __curr_suite_fails = 0;
@@ -84,11 +92,11 @@ static inline bool run_test(const char *test_name, bool (*test)(void)) {
 
 static inline bool exit_suite(void) {
     if (__curr_suite_fails > 0) {
-        SUITE_LOG("%u out of %u tests FAILED\n", __curr_suite_fails, __curr_suite_tests); 
+        SUITE_LOG("%u out of %u test(s) FAILED\n", __curr_suite_fails, __curr_suite_tests); 
         return false;
     }
 
-    SUITE_LOG("All %u tests PASSED\n",  __curr_suite_tests);
+    SUITE_LOG("All %u test(s) PASSED\n",  __curr_suite_tests);
     return true;
 }
 

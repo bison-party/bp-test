@@ -248,11 +248,60 @@ static bool test_test_seq_not_equals(void) {
     TEST_SUCCEED();
 }
 
+static bool test_test_pos(void) {
+    const bp_test_seq_t * const seqs[] = {
+        &SEQ_A,
+        &SEQ_B,
+        &SEQ_C,
+        &SEQ_D,
+        &SEQ_E,
+        &SEQ_F
+    };
+    const size_t num_seqs = sizeof(seqs) / sizeof(seqs[0]); 
+
+    for (size_t i = 0; i < num_seqs; i++) {
+        const bp_test_seq_t * const seq = seqs[i]; 
+
+        bp_test_pos_t pos = {
+            .seq = seq,   
+            .step = seq->steps[0],
+            .step_index = 0
+        };
+
+        while (pos.step) {
+            size_t curr_index = pos.step_index;
+            bool exp_has_next = seq->steps[curr_index + 1] != NULL;
+            TEST_EXPECT_EQ_INT(exp_has_next, bp_test_pos_has_next(&pos));
+
+            // Now actually do the mutative advancement!
+            TEST_EXPECT_EQ_INT(exp_has_next, bp_test_pos_next(&pos));
+            TEST_EXPECT_EQ_PTR(seq, pos.seq);
+
+            if (exp_has_next) {
+                TEST_EXPECT_EQ_PTR(seq->steps[curr_index + 1], pos.step);
+                TEST_EXPECT_EQ_SIZE(curr_index + 1, pos.step_index);
+            } else {
+                TEST_EXPECT_EQ_PTR(NULL, pos.step);
+            }
+        }
+
+        // Advancing when the position is already NULL shouldn't cause any catastrophic errors!
+
+        TEST_ASSERT_FALSE(bp_test_pos_has_next(&pos));
+        TEST_ASSERT_FALSE(bp_test_pos_next(&pos));
+        TEST_EXPECT_EQ_PTR(seq, pos.seq);
+        TEST_EXPECT_EQ_PTR(NULL, pos.step);
+    }
+
+    TEST_SUCCEED();
+}
+
 bool suite_seq(void) {
     enter_suite("BP Test Common Sequence");
     RUN_TEST(test_test_step_equals_and_hash);
     RUN_TEST(test_test_step_not_equals);
     RUN_TEST(test_test_seq_equals_and_hash);
     RUN_TEST(test_test_seq_not_equals);
+    RUN_TEST(test_test_pos);
     return exit_suite();
 }

@@ -49,6 +49,8 @@ static unsigned int __curr_suite_tests = 0;
 
 #define TEST_EXPECT_EQ_UINT(exp, act)   TEST_EXPECT_EQ("%u", (exp), (act))
 #define TEST_EXPECT_EQ_INT(exp, act)    TEST_EXPECT_EQ("%d", (exp), (act))
+#define TEST_EXPECT_EQ_SIZE(exp, act)    TEST_EXPECT_EQ("%zu", (exp), (act))
+#define TEST_EXPECT_EQ_PTR(exp, act)    TEST_EXPECT_EQ("%p", (exp), (act))
 
 #define TEST_ASSERT_TRUE(cond) \
     do { \

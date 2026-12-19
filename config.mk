@@ -1,1 +1,1 @@
-# Temporary config make file for now.
+BP_TEST_COMMON_WITH_LIBC_MAIN := y

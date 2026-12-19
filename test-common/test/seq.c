@@ -112,7 +112,6 @@ static bool test_test_step_equals_and_hash(void) {
         const bp_test_step_t *step1 = pairs[i][1];
 
         TEST_EXPECT_EQ_UINT(bp_test_step_hash(step0), bp_test_step_hash(step1));
-        TEST_EXPECT_EQ_UINT(bp_test_step_hash(step1), bp_test_step_hash(step0));
 
         TEST_ASSERT_TRUE(bp_test_step_equals(step0, step1));
         TEST_ASSERT_TRUE(bp_test_step_equals(step1, step0));
@@ -142,9 +141,118 @@ static bool test_test_step_not_equals(void) {
     TEST_SUCCEED();
 }
 
+// A == B, E == F All other pairs unequal.
+
+static const bp_test_step_t * const SEQ_A_STEPS[] = {
+    &STEP_A,
+    &STEP_B,
+    &STEP_C,
+    NULL
+};
+
+static const bp_test_seq_t SEQ_A = {
+    .name = "Seq A",
+    .steps = SEQ_A_STEPS
+};
+
+static const bp_test_step_t * const SEQ_B_STEPS[] = {
+    &STEP_B,
+    &STEP_A,
+    &STEP_C,
+    NULL
+};
+
+static const bp_test_seq_t SEQ_B = {
+    .name = "Seq B",
+    .steps = SEQ_B_STEPS
+};
+
+static const bp_test_step_t * const SEQ_C_STEPS[] = {
+    &STEP_A,
+    &STEP_B,
+    &STEP_C,
+    &STEP_D,
+    NULL
+};
+
+static const bp_test_seq_t SEQ_C = {
+    .name = "Seq C",
+    .steps = SEQ_C_STEPS
+};
+
+static const bp_test_step_t * const SEQ_D_STEPS[] = {
+    &STEP_A,
+    &STEP_B,
+    NULL
+};
+
+static const bp_test_seq_t SEQ_D = {
+    .name = "Seq D",
+    .steps = SEQ_D_STEPS
+};
+
+// Remember that empty sequences are allowed!
+
+static const bp_test_step_t * const SEQ_E_STEPS[] = {
+    NULL
+};
+
+static const bp_test_seq_t SEQ_E = {
+    .name = "Seq E",
+    .steps = SEQ_E_STEPS
+};
+
+static const bp_test_seq_t SEQ_F = {
+    .name = "Seq F",
+    .steps = BP_TEST_NO_STEPS
+};
+
+static bool test_test_seq_equals_and_hash(void) {
+    const bp_test_seq_t * const pairs[][2] = {
+        {&SEQ_A, &SEQ_A},
+        {&SEQ_A, &SEQ_B},
+        {&SEQ_E, &SEQ_F}
+    };
+    const size_t num_pairs = sizeof(pairs) / sizeof(pairs[0]);
+
+    for (size_t i = 0; i < num_pairs; i++) {
+        const bp_test_seq_t *seq0 = pairs[i][0];
+        const bp_test_seq_t *seq1 = pairs[i][1];
+
+        TEST_ASSERT_TRUE(bp_test_seq_equals(seq0, seq1));
+        TEST_ASSERT_TRUE(bp_test_seq_equals(seq1, seq0));
+
+        TEST_EXPECT_EQ_UINT(bp_test_seq_hash(seq0), bp_test_seq_hash(seq1));
+    }
+
+    TEST_SUCCEED();
+}
+
+static bool test_test_seq_not_equals(void) {
+    const bp_test_seq_t * const pairs[][2] = {
+        {&SEQ_A, &SEQ_C},
+        {&SEQ_B, &SEQ_C},
+        {&SEQ_C, &SEQ_D},
+        {&SEQ_B, &SEQ_E},
+        {&SEQ_C, &SEQ_F},
+    };
+    const size_t num_pairs = sizeof(pairs) / sizeof(pairs[0]);
+
+    for (size_t i = 0; i < num_pairs; i++) {
+        const bp_test_seq_t *seq0 = pairs[i][0];
+        const bp_test_seq_t *seq1 = pairs[i][1];
+
+        TEST_ASSERT_FALSE(bp_test_seq_equals(seq0, seq1));
+        TEST_ASSERT_FALSE(bp_test_seq_equals(seq1, seq0));
+    }
+    TEST_SUCCEED();
+}
+
 bool suite_seq(void) {
     enter_suite("BP Test Common Sequence");
     RUN_TEST(test_test_step_equals_and_hash);
     RUN_TEST(test_test_step_not_equals);
+    RUN_TEST(test_test_seq_equals_and_hash);
+    RUN_TEST(test_test_seq_not_equals);
     return exit_suite();
 }

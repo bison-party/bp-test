@@ -92,7 +92,9 @@ struct bp_test_seq_t {
  * @brief   A pointer to a table which holds just a NULL pointer. This is included for convenience.
  *          Use this set of steps when you want to create a sequence with no steps. 
  */
-extern const bp_test_step_t * const *BP_TEST_NO_STEPS;
+static const bp_test_step_t * const BP_TEST_NO_STEPS[] = {
+    NULL
+};
 
 /**
  * @brief Compute the hash of a test sequence.

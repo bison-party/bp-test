@@ -3,6 +3,11 @@
 
 #include <stdbool.h>
 
+/**
+ * @brief Test suite for simple sequence comparison and hashing functions.
+ *
+ * @return `true` if and only if the suite succeeds.
+ */
 bool suite_seq(void);
 
 #endif

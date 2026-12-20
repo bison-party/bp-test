@@ -23,7 +23,7 @@ BP_BUILD := $(GIT_TOP)/deps/bp-build
 
 C_SRC_NAMES := context cookie deps exec logger seq
 
-C_TEST_SRC_NAMES := test seq
+C_TEST_SRC_NAMES := test seq context
 
 ifdef BP_TEST_COMMON_WITH_LIBC_MAIN
 C_TEST_SRC_NAMES += main

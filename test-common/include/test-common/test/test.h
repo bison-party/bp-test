@@ -39,18 +39,18 @@ static unsigned int __curr_suite_tests = 0;
 #define TEST_SUCCEED() \
     return true
 
-#define TEST_EXPECT_EQ(fmt, exp, act) \
+#define TEST_EXPECT_EQ(fmt, typ, exp, act) \
     do { \
-        if (exp != act) { \
+        if ((typ)(exp) != (typ)(act)) { \
             TEST_LOG("Expected: " fmt ", Actual: " fmt "\n", (exp), (act)); \
             TEST_FAIL(); \
         } \
     } while (0)
 
-#define TEST_EXPECT_EQ_UINT(exp, act)   TEST_EXPECT_EQ("%u", (exp), (act))
-#define TEST_EXPECT_EQ_INT(exp, act)    TEST_EXPECT_EQ("%d", (exp), (act))
-#define TEST_EXPECT_EQ_SIZE(exp, act)    TEST_EXPECT_EQ("%zu", (exp), (act))
-#define TEST_EXPECT_EQ_PTR(exp, act)    TEST_EXPECT_EQ("%p", (exp), (act))
+#define TEST_EXPECT_EQ_UINT(exp, act)   TEST_EXPECT_EQ("%u", unsigned int, (exp), (act))
+#define TEST_EXPECT_EQ_INT(exp, act)    TEST_EXPECT_EQ("%d", int, (exp), (act))
+#define TEST_EXPECT_EQ_SIZE(exp, act)    TEST_EXPECT_EQ("%zu", size_t, (exp), (act))
+#define TEST_EXPECT_EQ_PTR(exp, act)    TEST_EXPECT_EQ("%p", void *, (exp), (act))
 
 #define TEST_ASSERT_TRUE(cond) \
     do { \

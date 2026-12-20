@@ -170,7 +170,7 @@ void *bp_test_context_get(bp_test_context_t *ctx, const char *key) {
     return ctx->map[key_slot].value;
 }
 
-void bp_test_leave_step(bp_test_context_t *ctx, bp_test_step_action_t action) {
+void bp_test_context_leave(bp_test_context_t *ctx, bp_test_step_action_t action) {
     longjmp(ctx->jb, action);
 }
 

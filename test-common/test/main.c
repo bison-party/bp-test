@@ -1,5 +1,6 @@
 #include "test-common/test/test.h"
 #include "test-common/test/seq.h"
+#include "test-common/test/context.h"
 
 #include <stdio.h>
 
@@ -9,6 +10,11 @@ int bp_test_vsnprintf(char *buf, size_t n, const char *fmt, va_list vargs) {
 
 int main(void) {
     set_lf(printf);
-    suite_seq();
-    return 0;
+
+    bool result = true;
+
+    result &= suite_seq();
+    result &= suite_context();
+
+    return result ? 0 : 1;
 }

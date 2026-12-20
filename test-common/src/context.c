@@ -10,7 +10,7 @@ void bp_test_context_init(bp_test_context_t *ctx, bp_test_logger_t *lgr, const b
         .step_index = 0
     };
 
-    for (size_t i = 0; i < BP_TEST_COMMON_CTX_MAP_CAP; i++) {
+    for (ssize_t i = 0; i < BP_TEST_COMMON_CTX_MAP_CAP; i++) {
         ctx->map[i].key = NULL;
         ctx->map[i].value = NULL;
     }
@@ -77,15 +77,15 @@ static bool bp_test_context_string_equals(const char *key0, const char *key1) {
  * the index of the first empty slot in `key`'s linear chain is returned. If the map is full or 
  * `key` is `NULL`, `BP_TEST_COMMON_CTX_MAP_CAP` is returned.
  */
-static size_t bp_test_context_find(bp_test_context_t *ctx, const char *key) {
+static ssize_t bp_test_context_find(bp_test_context_t *ctx, const char *key) {
     if (!key) {
         return BP_TEST_COMMON_CTX_MAP_CAP;
     }
 
     unsigned int key_hash = bp_test_context_string_hash(key);
-    size_t key_ind = key_hash % BP_TEST_COMMON_CTX_MAP_CAP;
+    ssize_t key_ind = key_hash % BP_TEST_COMMON_CTX_MAP_CAP;
 
-    for (size_t i = key_ind; i < BP_TEST_COMMON_CTX_MAP_CAP; i++) {
+    for (ssize_t i = key_ind; i < BP_TEST_COMMON_CTX_MAP_CAP; i++) {
         const char *slot_key = ctx->map[i].key;
 
         if (!slot_key || bp_test_context_string_equals(key, slot_key)) {
@@ -93,7 +93,7 @@ static size_t bp_test_context_find(bp_test_context_t *ctx, const char *key) {
         }
     }
 
-    for (size_t i = 0; i < key_ind; i++) {
+    for (ssize_t i = 0; i < key_ind; i++) {
         const char *slot_key = ctx->map[i].key;
 
         if (!slot_key || bp_test_context_string_equals(key, slot_key)) {
@@ -109,7 +109,7 @@ bool bp_test_context_put(bp_test_context_t *ctx, const char *key, void *value) {
         return false;
     }
 
-    size_t key_slot = bp_test_context_find(ctx, key);
+    ssize_t key_slot = bp_test_context_find(ctx, key);
 
     if (key_slot == BP_TEST_COMMON_CTX_MAP_CAP) {
         return false; // Map is full.
@@ -121,8 +121,23 @@ bool bp_test_context_put(bp_test_context_t *ctx, const char *key, void *value) {
     return true;
 }
 
+/**
+ * @brief steps taken to get from index `i` to index `j` walking left to right
+ * in a cyclic buffer of size `BP_TEST_COMMON_CTX_MAP_CAP`.
+ *
+ * @param i `0 <= i < BP_TEST_COMMON_CTX_MAP_CAP` Required!
+ * @param j `0 <= j < BP_TEST_COMMON_CTX_MAP_CAP` Required!
+ *
+ * This is necessary because % in C is not true mathematical modulus.
+ *
+ * @return Left to right modulus distance from `i` to `j` (mod `BP_TEST_COMMON_CTX_MAP_CAP`).
+ */
+static ssize_t bp_test_context_map_dist(ssize_t i, ssize_t j) {
+    return (j - i + BP_TEST_COMMON_CTX_MAP_CAP) % BP_TEST_COMMON_CTX_MAP_CAP;
+}
+
 bool bp_test_context_remove(bp_test_context_t *ctx, const char *key) {
-    size_t key_slot = bp_test_context_find(ctx, key);
+    ssize_t key_slot = bp_test_context_find(ctx, key);
 
     if (key_slot == BP_TEST_COMMON_CTX_MAP_CAP) {
         return false; // `key` is NULL or (Map is full and `key` never appears)
@@ -133,31 +148,36 @@ bool bp_test_context_remove(bp_test_context_t *ctx, const char *key) {
                       // linear chain.
     }
 
-    // `key` was found at `key_slot`, we must shift all following kvps one to the left (cyclically)
-    // until we hit a space or `key_ind`.
+    // `key` was found at `key_slot`. We must shift!
+    ssize_t hole = key_slot;
+    ssize_t iter = (key_slot + 1) % BP_TEST_COMMON_CTX_MAP_CAP;
 
-    unsigned int key_hash = bp_test_context_string_hash(key);
-    size_t key_ind = key_hash % BP_TEST_COMMON_CTX_MAP_CAP;
+    // Iterate until we hit an empty slot or the starting position.
+    while (ctx->map[iter].key && iter != key_slot) {
+        const ssize_t dist_from_ideal = bp_test_context_map_dist(
+            ctx->map[iter].ideal_pos, iter
+        );
+        const ssize_t dist_from_hole = bp_test_context_map_dist(
+            hole, iter
+        );
 
-    size_t iter = key_slot;
-
-    while (true) {
-        size_t next = (iter + 1) % BP_TEST_COMMON_CTX_MAP_CAP; 
-
-        if (next == key_ind || !(ctx->map[next].key)) {
-            ctx->map[iter].key = NULL;
-            ctx->map[iter].value = NULL;
-
-            return true;
-        } else {
-            ctx->map[iter].key = ctx->map[next].key;
-            ctx->map[iter].value = ctx->map[next].value;
+        // If our ideal position comes before the hole, then the hole must
+        // be filled!
+        if (dist_from_ideal >= dist_from_hole) {
+            ctx->map[hole] = ctx->map[iter];
+            hole = iter;
         }
     }
+
+    // Wait until the very end to actually empty the hole!
+    ctx->map[hole].key = NULL;
+    ctx->map[hole].value = NULL;
+
+    return true;
 }
 
 void *bp_test_context_get(bp_test_context_t *ctx, const char *key) {
-    size_t key_slot = bp_test_context_find(ctx, key);
+    ssize_t key_slot = bp_test_context_find(ctx, key);
 
     if (key_slot == BP_TEST_COMMON_CTX_MAP_CAP) {
         return NULL; // `key` is NULL or (Map is full and `key` never appears)

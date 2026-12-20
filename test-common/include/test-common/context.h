@@ -6,12 +6,26 @@
 #include <stddef.h>
 #include <setjmp.h>
 #include <stdbool.h>
+#include <limits.h>
 
 #ifndef BP_TEST_COMMON_CTX_MAP_CAP
 /**
  * @brief Static capacity of test context map.
  */
 #define BP_TEST_COMMON_CTX_MAP_CAP 32
+#endif
+
+/*
+ * This is an extremely overkill check.
+ *
+ * Signed modulo arithmetic can only occur when indeces into the map can fit
+ * into the `ssize_t` type. 
+ *
+ * I say this is overkill, because if the map capcity is even remotely this large,
+ * there will likely be much more serious problems!
+ */
+#if BP_TEST_COMMON_CTX_MAP_CAP > SSIZE_MAX
+#error "BP Test Common Context Map too large!"
 #endif
 
 typedef struct bp_test_context_impl_t bp_test_context_impl_t;
@@ -65,6 +79,17 @@ struct bp_test_context_t {
          * Non-NULL if and only if this pair is occupied.
          */
         void *value;
+
+        /**
+         * @brief Equivelant to `hash(key) % BP_TEST_COMMONG_CTX_MAP_CAP`.
+         *
+         * This value is important for removal. 
+         *
+         * Signed sizes are important for cyclic buffer modulus arithmetic!
+         *
+         * This value is undefined when this slot is unoccupied.
+         */
+        ssize_t ideal_pos;
     } map[BP_TEST_COMMON_CTX_MAP_CAP];
 
     /**
@@ -115,7 +140,6 @@ static inline const bp_test_pos_t *bp_test_context_pos_next(bp_test_context_t *c
 
     return NULL;
 }
-
 
 /**
  * @brief Store a key value pair inside the context's static map. __TEST STEP SAFE__

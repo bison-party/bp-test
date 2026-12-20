@@ -57,7 +57,7 @@ static bool test_test_context_init_and_pos(void) {
     TEST_SUCCEED();
 }
 
-static bool test_test_context_map_simple(void) {
+static bool test_test_context_map_put_and_get(void) {
     bp_test_context_t ctx = {0};
     bp_test_context_init(&ctx, NULL, &SEQ);
 
@@ -124,9 +124,44 @@ static bool test_test_context_map_simple(void) {
     TEST_SUCCEED();
 }
 
+static bool test_test_context_remove(void) {
+    bp_test_context_t ctx = {0};
+    bp_test_context_init(&ctx, NULL, &SEQ);
+
+    /* Used just like above to store keys and values */
+    struct {
+        char key[BP_TEST_COMMON_CTX_MAP_CAP];
+        char value;
+    } static_kvps[BP_TEST_COMMON_CTX_MAP_CAP];
+
+    for (size_t si = 0; si < BP_TEST_COMMON_CTX_MAP_CAP; si++) {
+        /*
+         * Key scheme will be:
+         * "", "b", "cc", "ddd"....
+         */
+        for (size_t ci = 0; ci < si; ci++) {
+            static_kvps[si].key[ci] = 'a' + (si % 26);
+        }
+        static_kvps[si].key[si] = '\0';
+        static_kvps[si].value = 'a' + (si % 26);
+        TEST_ASSERT_TRUE(bp_test_context_put(&ctx, static_kvps[si].key, &(static_kvps[si].value)));
+    }
+
+    // Ok, now remove every other!
+
+    for (size_t si = 0; si < BP_TEST_COMMON_CTX_MAP_CAP; si += 2) {
+        TEST_LOG("Removing key: \"%s\"\n", static_kvps[si].key);
+        TEST_ASSERT_TRUE(bp_test_context_remove(&ctx, static_kvps[si].key));
+        TEST_ASSERT_FALSE(bp_test_context_get(&ctx, static_kvps[si].key));
+    }
+
+    TEST_SUCCEED();
+}
+
 bool suite_context(void) {
     enter_suite("BP Test Common Context");
     RUN_TEST(test_test_context_init_and_pos);
-    RUN_TEST(test_test_context_map_simple);
+    RUN_TEST(test_test_context_map_put_and_get);
+    RUN_TEST(test_test_context_remove);
     return exit_suite();
 }

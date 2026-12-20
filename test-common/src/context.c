@@ -118,6 +118,10 @@ bool bp_test_context_put(bp_test_context_t *ctx, const char *key, void *value) {
     ctx->map[key_slot].key = key;
     ctx->map[key_slot].value = value;
 
+    // Kinda inefficient that we do this calculation in both `bp_test_context_find` and here,
+    // but whatever.
+    ctx->map[key_slot].ideal_pos = bp_test_context_string_hash(key) % BP_TEST_COMMON_CTX_MAP_CAP;
+
     return true;
 }
 
@@ -167,6 +171,8 @@ bool bp_test_context_remove(bp_test_context_t *ctx, const char *key) {
             ctx->map[hole] = ctx->map[iter];
             hole = iter;
         }
+
+        iter = (iter + 1) % BP_TEST_COMMON_CTX_MAP_CAP;
     }
 
     // Wait until the very end to actually empty the hole!

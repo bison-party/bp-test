@@ -129,7 +129,9 @@ static inline const bp_test_pos_t *bp_test_context_pos_next(bp_test_context_t *c
  * @warning `key` and `value` MUST have indefinite lifetimes! A reference to a local variable
  *          of a single step should NEVER be put into the context map.
  *
- * @return True if and only if `key` was put into the map.
+ * @return True if and only if `key` was put into the map. Note that this includes if 
+ *         `key`'s string value already appears as a key in the map, in which case,
+ *         the existing key and value are swapped out for `key` and `value`.
  */
 bool bp_test_context_put(bp_test_context_t *ctx, const char *key, void *value);
 

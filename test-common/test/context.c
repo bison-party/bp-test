@@ -74,21 +74,53 @@ static bool test_test_context_map_simple(void) {
         size_t len;
     } static_kvps[BP_TEST_COMMON_CTX_MAP_CAP];
 
+    /*
+     * These will be semantically equivelant keys, just not pointer equivelant!
+     */
+    char pararllel_keys[BP_TEST_COMMON_CTX_MAP_CAP][BP_TEST_COMMON_CTX_MAP_CAP];
 
     for (size_t si = 0; si < BP_TEST_COMMON_CTX_MAP_CAP; si++) {
         // Generate the string!
         for (size_t ci = 0; ci < si; ci++) {
             static_kvps[si].key[ci] = 'a';
+            pararllel_keys[si][ci] = 'a';
         }
         static_kvps[si].key[si] = '\0';
         static_kvps[si].len = si;
+
+        pararllel_keys[si][si] = '\0';
 
         // Put it!
         TEST_ASSERT_TRUE(bp_test_context_put(
             &ctx, static_kvps[si].key, &(static_kvps[si].len)
         ));
+
+        // Get it!
+        void *val0 = bp_test_context_get(&ctx, static_kvps[si].key);
+        TEST_ASSERT_TRUE(val0);
+
+        void *val1 = bp_test_context_get(&ctx, pararllel_keys[si]);
+        TEST_ASSERT_TRUE(val1);
+
+        TEST_EXPECT_EQ_PTR(val0, val1);
+
+        TEST_EXPECT_EQ_PTR(&(static_kvps[si].len), val0);
+        TEST_EXPECT_EQ_SIZE(si, *(size_t *)val0);
     }
-    
+
+    // With a full map, this should return false!
+    size_t dummy_val = 0;
+    TEST_ASSERT_FALSE(bp_test_context_put(&ctx, "dummy_key", &dummy_val));
+    TEST_ASSERT_FALSE(bp_test_context_get(&ctx, "dummy_key"));
+
+    // Now let's get again after the map is filled up!
+    for (size_t si = 0; si < BP_TEST_COMMON_CTX_MAP_CAP; si++) {
+        void *val = bp_test_context_get(&ctx, pararllel_keys[si]);
+
+        TEST_EXPECT_EQ_PTR(&(static_kvps[si].len), val);
+        TEST_EXPECT_EQ_SIZE(si, *(size_t *)val);
+    }
+
     TEST_SUCCEED();
 }
 

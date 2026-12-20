@@ -57,8 +57,44 @@ static bool test_test_context_init_and_pos(void) {
     TEST_SUCCEED();
 }
 
+static bool test_test_context_map_simple(void) {
+    bp_test_context_t ctx = {0};
+    bp_test_context_init(&ctx, NULL, &SEQ);
+
+    /* 
+     * We'll create strings "", "a", "aa", "aaa", "aaaa"... up until 'a' 
+     * `BP_TEST_COMMON_CTX_MAP - 1` times.
+     * This is guarnateed to be enough unqiue strings to exactly fill the map!
+     *
+     * We'll also store the number of number of 'a's in the string, this will
+     * be the value in the map.
+     */
+    struct {
+        char key[BP_TEST_COMMON_CTX_MAP_CAP];
+        size_t len;
+    } static_kvps[BP_TEST_COMMON_CTX_MAP_CAP];
+
+
+    for (size_t si = 0; si < BP_TEST_COMMON_CTX_MAP_CAP; si++) {
+        // Generate the string!
+        for (size_t ci = 0; ci < si; ci++) {
+            static_kvps[si].key[ci] = 'a';
+        }
+        static_kvps[si].key[si] = '\0';
+        static_kvps[si].len = si;
+
+        // Put it!
+        TEST_ASSERT_TRUE(bp_test_context_put(
+            &ctx, static_kvps[si].key, &(static_kvps[si].len)
+        ));
+    }
+    
+    TEST_SUCCEED();
+}
+
 bool suite_context(void) {
     enter_suite("BP Test Common Context");
     RUN_TEST(test_test_context_init_and_pos);
+    RUN_TEST(test_test_context_map_simple);
     return exit_suite();
 }

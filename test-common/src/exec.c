@@ -1,7 +1,8 @@
 #include "test-common/exec.h"
 
-bool bp_test_exec(bp_test_logger_t *lgr, const bp_test_seq_t *seq, bp_test_pos_t *final_pos, 
-        bp_test_step_action_t *final_result) {
+static bool bp_test_exec_seq_local(bp_test_executor_t *ex, bp_test_logger_t *lgr,
+        const bp_test_seq_t *seq, bp_test_pos_t *final_pos, bp_test_step_action_t *final_result) {
+    (void)ex;
 
     bp_test_context_t ctx = {0};
     bp_test_context_init(&ctx, lgr, seq);
@@ -74,3 +75,13 @@ bool bp_test_exec(bp_test_logger_t *lgr, const bp_test_seq_t *seq, bp_test_pos_t
         bp_test_context_pos_next(&ctx);
     };
 }
+
+static bp_test_executor_impl_t _BP_TEST_LOCAL_EXECUTOR_IMPL = {
+    .exec_seq = bp_test_exec_seq_local
+};
+
+static bp_test_executor_t _BP_TEST_LOCAL_EXECUTOR = {
+    .impl = &_BP_TEST_LOCAL_EXECUTOR_IMPL
+};
+
+bp_test_executor_t * const BP_TEST_LOCAL_EXECUTOR = &_BP_TEST_LOCAL_EXECUTOR;

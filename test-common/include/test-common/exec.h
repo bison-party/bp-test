@@ -48,6 +48,11 @@ static inline bool bp_test_exec_seq(bp_test_executor_t *ex, bp_test_logger_t *lg
     return ex->impl->exec_seq(ex, lgr, seq, final_pos, final_result);
 }
 
+/**
+ * @brief This is the most basic and portable of test executors.
+ *
+ * It will run the test sequence entirely in the current thread.
+ */
 extern bp_test_executor_t * const BP_TEST_LOCAL_EXECUTOR;
 
 #endif

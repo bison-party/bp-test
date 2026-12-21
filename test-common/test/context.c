@@ -57,6 +57,23 @@ static bool test_test_context_init_and_pos(void) {
     TEST_SUCCEED();
 }
 
+static bool test_test_context_map_fuzz(void) {
+    bp_test_context_t ctx = {0};
+    bp_test_context_init(&ctx, NULL, &SEQ);
+
+    const char *key = "dummy";
+    int value = 0;
+
+    TEST_ASSERT_FALSE(bp_test_context_put(&ctx, NULL, &value));
+    TEST_ASSERT_FALSE(bp_test_context_put(&ctx, key, NULL));
+
+    TEST_ASSERT_FALSE(bp_test_context_remove(&ctx, NULL));
+
+    TEST_ASSERT_FALSE(bp_test_context_get(&ctx, NULL));
+
+    TEST_SUCCEED();
+}
+
 static bool test_test_context_map_put_and_get(void) {
     bp_test_context_t ctx = {0};
     bp_test_context_init(&ctx, NULL, &SEQ);
@@ -230,6 +247,7 @@ static bool test_test_context_map_put_swap(void) {
 bool suite_context(void) {
     enter_suite("BP Test Common Context");
     RUN_TEST(test_test_context_init_and_pos);
+    RUN_TEST(test_test_context_map_fuzz);
     RUN_TEST(test_test_context_map_put_and_get);
     RUN_TEST(test_test_context_remove);
     RUN_TEST(test_test_context_map_put_swap);

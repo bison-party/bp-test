@@ -237,9 +237,17 @@ static bool test_test_context_map_put_swap(void) {
     // Key 0 should no longer be stored in the map, modifying it is safe!
     key0[0] = '\0';
 
-    void *ptr = bp_test_context_get(&ctx, key1);
+    void *ptr;
+
+    ptr = bp_test_context_get(&ctx, key1);
     TEST_ASSERT_TRUE(ptr);
     TEST_EXPECT_EQ_PTR(&value1, ptr);
+
+    // Finally, this is just a simple overwrite of just the value pointer!
+    TEST_ASSERT_TRUE(bp_test_context_put(&ctx, key1, &value0));
+    ptr = bp_test_context_get(&ctx, key1);
+    TEST_ASSERT_TRUE(ptr);
+    TEST_EXPECT_EQ_PTR(&value0, ptr);
 
     TEST_SUCCEED();
 }

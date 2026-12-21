@@ -4,9 +4,34 @@
 #include "test-common/seq.h"
 #include "test-common/context.h"
 
+typedef struct bp_test_executor_t bp_test_executor_t;
+typedef struct bp_test_executor_impl_t bp_test_executor_impl_t;
+
+/**
+ * @brief A test executor is an object which is capable of running a test sequence!
+ * 
+ * The most primitive executor will likely just run each step sequentially in the current
+ * environment. A more complex executor may for example fork a process for the test (on posix) or
+ * run the test over the network somehow.
+ *
+ * The idea is that a test sequence may be executed in different ways depending on your setup!
+ */
+struct bp_test_executor_t {
+    const bp_test_executor_impl_t * const impl;
+};
+
+struct bp_test_executor_impl_t {
+    /**
+     * @see `bp_test_exec_seq`
+     */
+    bool (*exec_seq)(bp_test_executor_t *ex, bp_test_logger_t *lgr, const bp_test_seq_t *seq, 
+        bp_test_pos_t *final_pos, bp_test_step_action_t *final_result);
+};
+
 /**
  * @brief Execute a test sequence.
  *
+ * @param[in] ex            The test executor. Always Non-NULL.
  * @param[in] lgr           The logger to use.
  * @param[in] seq           The test sequence to execute. Always Non-NULL.
  * @param[out] final_pos    The position of the last step to execute. 
@@ -18,7 +43,11 @@
  * `(seq, NULL)` for fields `(seq, step)`. `final_result` (when given) will be given value 
  * `BP_TEST_STEP_ACTION_CONTINUE`.
  */
-bool bp_test_exec(bp_test_logger_t *lgr, const bp_test_seq_t *seq, bp_test_pos_t *final_pos, 
-        bp_test_step_action_t *final_result);
+static inline bool bp_test_exec_seq(bp_test_executor_t *ex, bp_test_logger_t *lgr, 
+        const bp_test_seq_t *seq, bp_test_pos_t *final_pos, bp_test_step_action_t *final_result) {
+    return ex->impl->exec_seq(ex, lgr, seq, final_pos, final_result);
+}
+
+extern bp_test_executor_t * const BP_TEST_LOCAL_EXECUTOR;
 
 #endif

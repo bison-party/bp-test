@@ -36,7 +36,7 @@ typedef struct bp_test_cookie_impl_t {
  * @brief The set of default cookie behaviors to use when a cookie implementation (or part
  * of a cookie implenetaiton) is not provided.
  */
-extern const bp_test_cookie_impl_t BP_TEST_COMMON_COOKIE_DEFAULT_IMPL;
+extern const bp_test_cookie_impl_t * const BP_TEST_COMMON_COOKIE_DEFAULT_IMPL;
 
 /**
  * @brief Generate a string representation of a cookie.
@@ -57,7 +57,7 @@ static inline size_t bp_test_cookie_to_str(const void *cookie, const bp_test_coo
     if (impl && impl->to_str) {
         return impl->to_str(cookie, n, buf);
     }
-    return BP_TEST_COMMON_COOKIE_DEFAULT_IMPL.to_str(cookie, n, buf);
+    return BP_TEST_COMMON_COOKIE_DEFAULT_IMPL->to_str(cookie, n, buf);
 }
 
 /**
@@ -75,7 +75,7 @@ static inline unsigned int bp_test_cookie_hash(const void *cookie, const bp_test
     if (impl && impl->hash) {
         return impl->hash(cookie);
     }
-    return BP_TEST_COMMON_COOKIE_DEFAULT_IMPL.hash(cookie);
+    return BP_TEST_COMMON_COOKIE_DEFAULT_IMPL->hash(cookie);
 }
 
 /**
@@ -94,7 +94,7 @@ static inline bool bp_test_cookie_equals(const void *cookie0, const void *cookie
     if (impl && impl->equals) {
         return impl->equals(cookie0, cookie1);
     }
-    return BP_TEST_COMMON_COOKIE_DEFAULT_IMPL.equals(cookie0, cookie1);
+    return BP_TEST_COMMON_COOKIE_DEFAULT_IMPL->equals(cookie0, cookie1);
 }
 
 #endif

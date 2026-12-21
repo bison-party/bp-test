@@ -216,11 +216,6 @@ static bool test_test_context_remove(void) {
 static bool test_test_context_map_put_swap(void) {
     // As described in the docs, overwriting a kvp in the map should swap BOTH the key pointer
     // and the value pointer. 
-
-    if (BP_TEST_COMMON_CTX_MAP_CAP == 0) {
-        TEST_SUCCEED();
-    }
-
     bp_test_context_t ctx = {0};
     bp_test_context_init(&ctx, NULL, &SEQ);
 

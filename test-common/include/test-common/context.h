@@ -15,6 +15,10 @@
 #define BP_TEST_COMMON_CTX_MAP_CAP 32
 #endif
 
+#if BP_TEST_COMMON_CTX_MAP_CAP == 0
+#error "BP Test Common Context Map must have non-zero size!"
+#endif
+
 /*
  * This is an extremely overkill check.
  *

@@ -150,10 +150,79 @@ static bool test_test_context_remove(void) {
     // Ok, now remove every other!
 
     for (size_t si = 0; si < BP_TEST_COMMON_CTX_MAP_CAP; si += 2) {
-        TEST_LOG("Removing key: \"%s\"\n", static_kvps[si].key);
         TEST_ASSERT_TRUE(bp_test_context_remove(&ctx, static_kvps[si].key));
         TEST_ASSERT_FALSE(bp_test_context_get(&ctx, static_kvps[si].key));
     }
+
+    // Confirm the originals are still intact!
+
+    for (size_t si = 1; si < BP_TEST_COMMON_CTX_MAP_CAP; si += 2) {
+        void *v = bp_test_context_get(&ctx, static_kvps[si].key);
+        TEST_ASSERT_TRUE(v);
+        TEST_EXPECT_EQ_INT('a' + (si % 26), *(char *)v);
+    }
+
+    // Fill the holes again!
+
+    for (size_t si = 0; si < BP_TEST_COMMON_CTX_MAP_CAP; si += 2) {
+        for (size_t ci = 0; ci < si; ci++) {
+            static_kvps[si].key[ci] = '_';
+        }
+        static_kvps[si].key[si] = '\0';
+        static_kvps[si].value = 'A';
+        TEST_ASSERT_TRUE(bp_test_context_put(&ctx, static_kvps[si].key, &(static_kvps[si].value)));
+        TEST_ASSERT_TRUE(bp_test_context_get(&ctx, static_kvps[si].key));
+    }
+
+    // With a full map, this should return false!
+    size_t dummy_val = 0;
+    TEST_ASSERT_FALSE(bp_test_context_put(&ctx, "dummy_key", &dummy_val));
+    TEST_ASSERT_FALSE(bp_test_context_get(&ctx, "dummy_key"));
+
+    // Alright, final check full check, removing as we go!
+
+    for (size_t si = 0; si < BP_TEST_COMMON_CTX_MAP_CAP; si++) {
+        const char *v = bp_test_context_get(&ctx, static_kvps[si].key);
+        TEST_ASSERT_TRUE(v);
+        TEST_EXPECT_EQ_INT(si % 2 == 0 ? 'A' : 'a' + (si % 26), *v);
+
+        TEST_ASSERT_TRUE(bp_test_context_remove(&ctx, static_kvps[si].key));
+
+        // Some extra sanity checks.
+        TEST_ASSERT_FALSE(bp_test_context_get(&ctx, static_kvps[si].key));
+        TEST_ASSERT_FALSE(bp_test_context_remove(&ctx, static_kvps[si].key));
+    }
+
+    TEST_SUCCEED();
+}
+
+static bool test_test_context_map_put_swap(void) {
+    // As described in the docs, overwriting a kvp in the map should swap BOTH the key pointer
+    // and the value pointer. 
+
+    if (BP_TEST_COMMON_CTX_MAP_CAP == 0) {
+        TEST_SUCCEED();
+    }
+
+    bp_test_context_t ctx = {0};
+    bp_test_context_init(&ctx, NULL, &SEQ);
+
+    char key0[] = "hello";
+    int value0 = 0;
+
+    TEST_ASSERT_TRUE(bp_test_context_put(&ctx, key0, &value0));
+
+    char key1[] = "hello";
+    int value1 = 1;
+
+    TEST_ASSERT_TRUE(bp_test_context_put(&ctx, key1, &value1));
+
+    // Key 0 should no longer be stored in the map, modifying it is safe!
+    key0[0] = '\0';
+
+    void *ptr = bp_test_context_get(&ctx, key1);
+    TEST_ASSERT_TRUE(ptr);
+    TEST_EXPECT_EQ_PTR(&value1, ptr);
 
     TEST_SUCCEED();
 }
@@ -163,5 +232,6 @@ bool suite_context(void) {
     RUN_TEST(test_test_context_init_and_pos);
     RUN_TEST(test_test_context_map_put_and_get);
     RUN_TEST(test_test_context_remove);
+    RUN_TEST(test_test_context_map_put_swap);
     return exit_suite();
 }

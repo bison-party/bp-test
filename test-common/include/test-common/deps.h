@@ -3,6 +3,7 @@
 
 #include <stdlib.h> // just for size_t
 #include <stdarg.h>
+#include <stdint.h>
 
 /**
  * @brief `vsnprintf` implementation used by bp-test-common.
@@ -25,5 +26,17 @@ extern int bp_test_vsnprintf(char *buf, size_t n, const char *fmt, va_list vargs
  * @brief Varargs wrapper around `bp_test_vsnprintf`.
  */
 int bp_test_snprintf(char *buf, size_t n, const char *fmt, ...);
+
+/**
+ * @brief Get the pointer to a parent structure.
+ *
+ * @param ptr           A pointer to a field within the parent structure.
+ * @param field_name    The name of the field within the paren structure.
+ * @param parent_type   The type of the parent structure.
+ *
+ * @return A pointer to the parent structure.
+ */
+#define bp_test_container_of(ptr, field_name, parent_type) \
+    (parent_type *)((uintptr_t)(ptr) - offsetof(parent_type, field_name))
 
 #endif

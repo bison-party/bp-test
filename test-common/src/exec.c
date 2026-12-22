@@ -1,5 +1,9 @@
 #include "test-common/exec.h"
 
+void bp_test_executor_init_base(bp_test_executor_t *ex, const bp_test_executor_impl_t *impl) {
+    *(const bp_test_executor_impl_t **)&(ex->impl) = impl;
+}
+
 static bool bp_test_exec_seq_local(bp_test_executor_t *ex, bp_test_logger_t *lgr,
         const bp_test_seq_t *seq, bp_test_pos_t *final_pos, bp_test_step_action_t *final_result) {
     (void)ex;
@@ -58,7 +62,10 @@ static bool bp_test_exec_seq_local(bp_test_executor_t *ex, bp_test_logger_t *lgr
 
         bp_test_context_on_exit_step(&ctx, result);
 
-        if (!bp_test_pos_has_next(pos)) {
+        if (result == BP_TEST_STEP_ACTION_EARLY_PASS ||
+            result == BP_TEST_STEP_ACTION_FAIL ||
+            !bp_test_pos_has_next(pos)) {
+
             bp_test_context_on_exit_seq(&ctx, result);
 
             if (final_pos) {

@@ -29,7 +29,23 @@ struct bp_test_executor_impl_t {
 };
 
 /**
+ * @brief Initialize the executor base class.
+ *
+ * @param ex    The test executor to initialize. Always Non-NULL.
+ * @param impl  implementation. Always Non-NULL.
+ */
+void bp_test_executor_init_base(bp_test_executor_t *ex, const bp_test_executor_impl_t *impl);
+
+/**
  * @brief Execute a test sequence.
+ *
+ * Abstractly, a test sequence is executed by running each test step one after the other until
+ * until a step returns EARLY_PASS, a step returns FAIL, or there are no more steps to 
+ * execute.
+ *
+ * The test executor should always have the on_enter/exit_seq logger handlers called at the
+ * beginning/end of the sequence execution. Additionally, the on_enter/exit_step handlers
+ * should be called for every step which is executed.
  *
  * @param[in] ex            The test executor. Always Non-NULL.
  * @param[in] lgr           The logger to use.

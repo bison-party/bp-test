@@ -154,6 +154,10 @@ typedef struct bp_test_counting_logger_t bp_test_counting_logger_t;
 struct bp_test_counting_logger_t {
     bp_test_logger_t base;
 
+    /*
+     * Counting fields below are intended to be accessed directly.
+     */
+
     size_t num_seqs_entered;
     size_t num_steps_entered;
     size_t num_log_calls;

@@ -2,11 +2,11 @@
 GIT_TOP := $(shell git rev-parse --show-toplevel)
 BP_BUILD := $(GIT_TOP)/deps/bp-build
 
-MODS := $(abspath ./bp-test-common)
+MODS := $(GIT_TOP)/bp-core \
+		$(GIT_TOP)/bp-test-common 
 
 include $(BP_BUILD)/colors.mk
 include $(BP_BUILD)/make-c/project.mk
-
 
 BP_TEST_COMMON_TEST_BIN := $(BUILD_DIR)/test-common-test
 $(BP_TEST_COMMON_TEST_BIN): $(MOD_LIBS) $(MOD_TEST_LIBS)

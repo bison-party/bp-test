@@ -21,9 +21,11 @@ endif
 GIT_TOP := $(shell git rev-parse --show-toplevel)
 BP_BUILD := $(GIT_TOP)/deps/bp-build
 
+DEPS := $(GIT_TOP)/bp-core
+
 C_SRC_NAMES := context cookie deps exec logger seq
 
-C_TEST_SRC_NAMES := test seq context exec
+C_TEST_SRC_NAMES := seq context exec
 
 ifdef BP_TEST_COMMON_WITH_LIBC_MAIN
 C_TEST_SRC_NAMES += main

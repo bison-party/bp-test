@@ -1,4 +1,4 @@
-#include "bp-test-common/test/test.h"
+#include "bp-core/test/test.h"
 #include "bp-test-common/test/seq.h"
 #include "bp-test-common/test/context.h"
 #include "bp-test-common/test/exec.h"

@@ -1,6 +1,6 @@
 
-#include "test-common/logger.h"
-#include "test-common/deps.h"
+#include "bp-test-common/logger.h"
+#include "bp-test-common/deps.h"
 
 void bp_test_logger_init_base(bp_test_logger_t *logger, const bp_test_logger_impl_t *impl) {
     *(const bp_test_logger_impl_t **)&(logger->impl) = impl; 

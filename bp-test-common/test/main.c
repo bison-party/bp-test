@@ -1,7 +1,7 @@
-#include "test-common/test/test.h"
-#include "test-common/test/seq.h"
-#include "test-common/test/context.h"
-#include "test-common/test/exec.h"
+#include "bp-test-common/test/test.h"
+#include "bp-test-common/test/seq.h"
+#include "bp-test-common/test/context.h"
+#include "bp-test-common/test/exec.h"
 
 #include <stdio.h>
 

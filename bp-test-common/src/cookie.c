@@ -1,6 +1,6 @@
-#include "test-common/cookie.h"
+#include "bp-test-common/cookie.h"
 
-#include "test-common/deps.h"
+#include "bp-test-common/deps.h"
 
 static size_t default_cookie_to_str(const void *cookie, size_t n, char *buf) {
     if (n == 0) {

@@ -1,6 +1,6 @@
-#include "test-common/test/exec.h"
+#include "bp-test-common/test/exec.h"
 
-#include "test-common/test/test.h"
+#include "bp-test-common/test/test.h"
 
 bool suite_exec(const char *suite_name,
         bp_test_executor_t *(*get_executor)(void), 

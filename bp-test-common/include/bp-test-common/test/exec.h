@@ -3,7 +3,7 @@
 
 #include <stdbool.h>
 
-#include "test-common/exec.h"
+#include "bp-test-common/exec.h"
 
 /**
  * @brief Run a suite of test sequence execution tests!

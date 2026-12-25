@@ -26,4 +26,14 @@ extern int bp_test_vsnprintf(char *buf, size_t n, const char *fmt, va_list vargs
  */
 int bp_test_snprintf(char *buf, size_t n, const char *fmt, ...);
 
+/**
+ * @brief Get the parent container of a field.
+ *
+ * @param ptr           A pointer to a field within a struct.
+ * @param parent_type   The type of the parent struct.
+ * @param field_name    The name of the field pointed to by ptr withing the parent struct.
+ */
+#define bp_test_container_of(ptr, parent_type, field_name) \
+    (parent_type *)((uintptr_t)(ptr) - offsetof(parent_type, field_name))
+
 #endif

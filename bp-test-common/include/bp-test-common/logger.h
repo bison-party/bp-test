@@ -58,10 +58,10 @@ struct bp_test_logger_impl_t {
 /**
  * @brief Initialize the bp test logger base class.
  *
- * @param lgr    The logger to initialize. Always Non-NULL.
+ * @param lgr       The logger to initialize. Always Non-NULL.
  * @param impl      The implementation. Always Non-NULL.
  */
-void bp_test_logger_init_base(bp_test_logger_t *lgr, const bp_test_logger_impl_t *impl);
+void bp_test_logger_init(bp_test_logger_t *lgr, const bp_test_logger_impl_t *impl);
 
 /**
  * @brief Callback which is executed right before a test sequence is entered.
@@ -135,5 +135,41 @@ static inline void bp_test_logger_on_exit_seq(bp_test_logger_t *lgr, const bp_te
         lgr->impl->on_exit_seq(lgr, pos, result);
     }
 }
+
+typedef struct bp_test_counting_logger_t bp_test_counting_logger_t;
+
+/**
+ * @brief A simple composite logger whose primary purpose is for testing test executor behavrior.
+ */
+struct bp_test_counting_logger_t {
+    bp_test_logger_t lgr;
+
+    /*
+     * Counting fields below are intended to be accessed directly.
+     */
+
+    size_t num_seqs_entered;
+    size_t num_steps_entered;
+    size_t num_log_calls;
+    size_t num_steps_exited;
+    size_t num_seqs_exited;
+
+    /**
+     * OPTIONAL 
+     *
+     * @brief all logging behavior will be forwarded to this logger unmodified.
+     *
+     * __Unowned Pointer__
+     */
+    bp_test_logger_t *wrapped_lgr;
+};
+
+/**
+ * @brief Initialize a counting logger.
+ *
+ * @param clgr          The counting logger to initialize. Always Non-NULL.
+ * @param wrapped_lgr   The logger to be wrapped.
+ */
+void bp_test_counting_logger_init(bp_test_counting_logger_t *clgr, bp_test_logger_t *wrapped_lgr);
 
 #endif

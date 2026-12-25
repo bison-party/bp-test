@@ -4,8 +4,20 @@ void bp_test_executor_init(bp_test_executor_t *ex, const bp_test_executor_impl_t
     *(const bp_test_executor_impl_t **)&ex->impl = impl;
 }
 
-bool bp_test_exec(bp_test_logger_t *lgr, const bp_test_seq_t *seq, bp_test_pos_t *final_pos, 
-        bp_test_step_action_t *final_result) {
+static bool bp_test_local_exec(bp_test_executor_t *ex, bp_test_logger_t *lgr, 
+        const bp_test_seq_t *seq, bp_test_pos_t *final_pos, bp_test_step_action_t *final_result);
+
+static const bp_test_executor_impl_t BP_TEST_LOCAL_EXECUTOR_IMPL = {
+    .exec = bp_test_local_exec
+};
+
+void bp_test_local_executor_init(bp_test_local_executor_t *lex) {
+    bp_test_executor_init(&lex->ex, &BP_TEST_LOCAL_EXECUTOR_IMPL);
+}
+
+static bool bp_test_local_exec(bp_test_executor_t *ex, bp_test_logger_t *lgr, 
+        const bp_test_seq_t *seq, bp_test_pos_t *final_pos, bp_test_step_action_t *final_result) {
+    (void)ex;
 
     bp_test_context_t ctx = {0};
     bp_test_context_init(&ctx, lgr, seq);

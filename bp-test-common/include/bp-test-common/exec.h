@@ -60,4 +60,21 @@ static inline bool bp_test_exec(bp_test_executor_t *ex, bp_test_logger_t *lgr,
     return ex->impl->exec(ex, lgr, seq, final_pos, final_result);
 }
 
+typedef struct bp_test_local_executor_t bp_test_local_executor_t;
+
+/**
+ * @brief This is the most portable and lightweight executor. It runs entirely in
+ * the calling thread's context.
+ */
+struct bp_test_local_executor_t {
+    bp_test_executor_t ex;
+};
+
+/**
+ * @brief Initialize a local test executor.
+ *
+ * @param lex   The local test executor to initialize. Always Non-NULL.
+ */
+void bp_test_local_executor_init(bp_test_local_executor_t *lex);
+
 #endif

@@ -1,4 +1,4 @@
-#include "test-common/deps.h"
+#include "bp-test-common/deps.h"
 
 int bp_test_snprintf(char *buf, size_t n, const char *fmt, ...) {
     va_list vargs;

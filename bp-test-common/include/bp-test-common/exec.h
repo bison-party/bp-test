@@ -1,8 +1,8 @@
 #ifndef BP_TEST_COMMON_EXEC_H
 #define BP_TEST_COMMON_EXEC_H
 
-#include "test-common/seq.h"
-#include "test-common/context.h"
+#include "bp-test-common/seq.h"
+#include "bp-test-common/context.h"
 
 /**
  * @brief Execute a test sequence.

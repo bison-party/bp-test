@@ -1,4 +1,4 @@
-#include "test-common/exec.h"
+#include "bp-test-common/exec.h"
 
 bool bp_test_exec(bp_test_logger_t *lgr, const bp_test_seq_t *seq, bp_test_pos_t *final_pos, 
         bp_test_step_action_t *final_result) {

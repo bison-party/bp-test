@@ -3,7 +3,7 @@
 
 #include <stddef.h>
 #include <stdint.h>
-#include "test-common/fwd.h"
+#include "bp-test-common/fwd.h"
 
 typedef struct bp_test_logger_impl_t bp_test_logger_impl_t;
 

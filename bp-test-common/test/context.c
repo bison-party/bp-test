@@ -1,8 +1,8 @@
-#include "test-common/test/context.h"
+#include "bp-test-common/test/context.h"
 
-#include "test-common/test/test.h"
-#include "test-common/seq.h"
-#include "test-common/context.h"
+#include "bp-test-common/test/test.h"
+#include "bp-test-common/seq.h"
+#include "bp-test-common/context.h"
 
 static bp_test_step_action_t routine_x(bp_test_context_t *ctx, const void *cookie) {
     (void)ctx;

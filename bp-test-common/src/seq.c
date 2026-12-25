@@ -1,4 +1,4 @@
-#include "test-common/seq.h"
+#include "bp-test-common/seq.h"
 
 unsigned int bp_test_step_hash(const bp_test_step_t *test_step) {
     uintptr_t hv = (uintptr_t)(test_step->routine);

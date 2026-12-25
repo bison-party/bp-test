@@ -1,11 +1,12 @@
-#ifndef BP_CORE_TEST_H
-#define BP_CORE_TEST_H
+#ifndef BP_TEST_COMMON_TEST_TEST_H
+#define BP_TEST_COMMON_TEST_TEST_H
 
 #include <stdbool.h>
 #include <stddef.h>
 
 /*
  * @file test.h is an extremely simpe header only testing tool.
+ * It's used to thest the test-common logic itself!
  */
 
 extern int (*__lf)(const char *fmt, ...);

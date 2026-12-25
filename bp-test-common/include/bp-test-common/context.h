@@ -1,8 +1,8 @@
 #ifndef BP_TEST_COMMON_CONTEXT_H 
 #define BP_TEST_COMMON_CONTEXT_H
 
-#include "test-common/fwd.h"
-#include "test-common/seq.h"
+#include "bp-test-common/fwd.h"
+#include "bp-test-common/seq.h"
 #include <stddef.h>
 #include <setjmp.h>
 #include <stdbool.h>

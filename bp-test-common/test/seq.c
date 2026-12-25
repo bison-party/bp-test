@@ -1,7 +1,7 @@
-#include "test-common/test/seq.h"
+#include "bp-test-common/test/seq.h"
 
-#include "test-common/test/test.h"
-#include "test-common/seq.h"
+#include "bp-core/test/test.h"
+#include "bp-test-common/seq.h"
 
 /*
  * Here are three dummy routines that do nothing.

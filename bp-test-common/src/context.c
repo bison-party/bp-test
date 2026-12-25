@@ -1,5 +1,5 @@
 
-#include "test-common/context.h"
+#include "bp-test-common/context.h"
 
 void bp_test_context_init(bp_test_context_t *ctx, bp_test_logger_t *lgr, const bp_test_seq_t *seq) {
     *(bp_test_logger_t **)&(ctx->lgr) = lgr;

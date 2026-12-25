@@ -3,15 +3,17 @@
 
 #include <stddef.h>
 #include <stdint.h>
-#include "test-common/fwd.h"
+#include "bp-core/obj.h"
+#include "bp-test-common/fwd.h"
 
 typedef struct bp_test_logger_impl_t bp_test_logger_impl_t;
 
 /**
- * @brief A `bp_test_logger_t` is just an interface for passing test output from the test executor
+ * @brief A `bp_test_logger_t` is an interface for passing test output from the test executor
  * to some ingester.
  */
 struct bp_test_logger_t {
+    bp_obj_t base;
     const bp_test_logger_impl_t * const impl;
 };
 
@@ -55,13 +57,32 @@ struct bp_test_logger_impl_t {
             bp_test_step_action_t result);
 };
 
+/*
+ * @warning Logger endpoints take positions into test sequences. This is to help give context
+ * into the state of the executing test. __NOTE__ a test sequence, step, and position
+ * may all be entirely temporary! __NEVER__ store the sequence pointer for later use! After
+ * the test sequence completes, its very possible all of its resources are destroyed.
+ *
+ * If you need to store the name of a test for example, do a deep copy of the string. __NEVER__
+ * shallow copy!
+ */
+
 /**
  * @brief Initialize the bp test logger base class.
  *
- * @param lgr    The logger to initialize. Always Non-NULL.
- * @param impl      The implementation. Always Non-NULL.
+ * @param lgr           The logger to initialize. Always Non-NULL.
+ * @param obj_impl       The base object implementation. Always Non-NULL.
+ * @param lgr_impl      The logger implementation. Always Non-NULL.
  */
-void bp_test_logger_init_base(bp_test_logger_t *lgr, const bp_test_logger_impl_t *impl);
+void bp_test_logger_init(bp_test_logger_t *lgr, const bp_obj_impl_t *obj_impl, 
+        const bp_test_logger_impl_t *lgr_impl);
+
+/**
+ * @brief Deinitialize the logger base class fields.
+ *
+ * @param lgr   The logger base instance to deinitialize.
+ */
+void bp_test_logger_deinit_static(bp_test_logger_t *lgr);
 
 /**
  * @brief Callback which is executed right before a test sequence is entered.
@@ -135,5 +156,48 @@ static inline void bp_test_logger_on_exit_seq(bp_test_logger_t *lgr, const bp_te
         lgr->impl->on_exit_seq(lgr, pos, result);
     }
 }
+
+typedef struct bp_test_counting_logger_t bp_test_counting_logger_t;
+
+/**
+ * @brief A simple composite logger whose primary purpose is for testing test executor behavrior.
+ */
+struct bp_test_counting_logger_t {
+    bp_test_logger_t base;
+
+    /*
+     * Counting fields below are intended to be accessed directly.
+     */
+
+    size_t num_seqs_entered;
+    size_t num_steps_entered;
+    size_t num_log_calls;
+    size_t num_steps_exited;
+    size_t num_seqs_exited;
+
+    /**
+     * OPTIONAL 
+     *
+     * @brief all logging behavior will be forwarded to this logger unmodified.
+     *
+     * __Unowned Pointer__
+     */
+    bp_test_logger_t *lgr;
+};
+
+/**
+ * @brief Initialize a counting logger.
+ *
+ * @param clgr  The counting logger to initialize. Always Non-NULL.
+ * @param lgr   The logger to be wrapped.
+ */
+void bp_test_counting_logger_init(bp_test_counting_logger_t *clgr, bp_test_logger_t *lgr);
+
+/**
+ * @brief Deinitialize a counting logger.
+ *
+ * @param clgr The counting logger to deinit.
+ */
+void bp_test_counting_logger_deinit_static(bp_test_counting_logger_t *clgr);
 
 #endif

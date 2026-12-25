@@ -3,6 +3,7 @@
 
 #include <stdlib.h> // just for size_t
 #include <stdarg.h>
+#include <stdint.h>
 
 /**
  * @brief `vsnprintf` implementation used by bp-test-common.

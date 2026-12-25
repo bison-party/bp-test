@@ -1,6 +1,7 @@
-#include "test-common/test/test.h"
-#include "test-common/test/seq.h"
-#include "test-common/test/context.h"
+#include "bp-core/test/test.h"
+#include "bp-test-common/test/seq.h"
+#include "bp-test-common/test/context.h"
+#include "bp-test-common/test/exec.h"
 
 #include <stdio.h>
 
@@ -15,6 +16,7 @@ int main(void) {
 
     result &= suite_seq();
     result &= suite_context();
+    result &= suite_exec("My Suite", NULL, NULL);
 
     return result ? 0 : 1;
 }

@@ -1,6 +1,6 @@
-#include "test-common/cookie.h"
+#include "bp-test-common/cookie.h"
 
-#include "test-common/deps.h"
+#include "bp-test-common/deps.h"
 
 static size_t default_cookie_to_str(const void *cookie, size_t n, char *buf) {
     if (n == 0) {
@@ -34,8 +34,11 @@ static bool default_cookie_equals(const void *cookie0, const void *cookie1) {
     return cookie0 == cookie1;
 }
 
-const bp_test_cookie_impl_t BP_TEST_COMMON_COOKIE_DEFAULT_IMPL = {
+static const bp_test_cookie_impl_t _BP_TEST_COMMON_COOKIE_DEFAULT_IMPL = {
     .to_str = default_cookie_to_str,
     .hash = default_cookie_hash,
     .equals = default_cookie_equals
 };
+
+const bp_test_cookie_impl_t * const BP_TEST_COMMON_COOKIE_DEFAULT_IMPL =
+    &_BP_TEST_COMMON_COOKIE_DEFAULT_IMPL;

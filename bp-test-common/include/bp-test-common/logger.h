@@ -3,15 +3,17 @@
 
 #include <stddef.h>
 #include <stdint.h>
+#include "bp-core/obj.h"
 #include "bp-test-common/fwd.h"
 
 typedef struct bp_test_logger_impl_t bp_test_logger_impl_t;
 
 /**
- * @brief A `bp_test_logger_t` is just an interface for passing test output from the test executor
+ * @brief A `bp_test_logger_t` is an interface for passing test output from the test executor
  * to some ingester.
  */
 struct bp_test_logger_t {
+    bp_obj_t obj;
     const bp_test_logger_impl_t * const impl;
 };
 
@@ -68,10 +70,12 @@ struct bp_test_logger_impl_t {
 /**
  * @brief Initialize the bp test logger base class.
  *
- * @param lgr    The logger to initialize. Always Non-NULL.
- * @param impl      The implementation. Always Non-NULL.
+ * @param lgr           The logger to initialize. Always Non-NULL.
+ * @param obj_impl       The base object implementation. Always Non-NULL.
+ * @param lgr_impl      The logger implementation. Always Non-NULL.
  */
-void bp_test_logger_init_base(bp_test_logger_t *lgr, const bp_test_logger_impl_t *impl);
+void bp_test_logger_init_base(bp_test_logger_t *lgr, const bp_obj_impl_t *obj_impl, 
+        const bp_test_logger_impl_t *lgr_impl);
 
 /**
  * @brief Callback which is executed right before a test sequence is entered.

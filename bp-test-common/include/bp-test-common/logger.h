@@ -13,7 +13,7 @@ typedef struct bp_test_logger_impl_t bp_test_logger_impl_t;
  * to some ingester.
  */
 struct bp_test_logger_t {
-    bp_obj_t obj;
+    bp_obj_t base;
     const bp_test_logger_impl_t * const impl;
 };
 
@@ -74,8 +74,15 @@ struct bp_test_logger_impl_t {
  * @param obj_impl       The base object implementation. Always Non-NULL.
  * @param lgr_impl      The logger implementation. Always Non-NULL.
  */
-void bp_test_logger_init_base(bp_test_logger_t *lgr, const bp_obj_impl_t *obj_impl, 
+void bp_test_logger_init(bp_test_logger_t *lgr, const bp_obj_impl_t *obj_impl, 
         const bp_test_logger_impl_t *lgr_impl);
+
+/**
+ * @brief Deinitialize the logger base class fields.
+ *
+ * @param lgr   The logger base instance to deinitialize.
+ */
+void bp_test_logger_deinit_static(bp_test_logger_t *lgr);
 
 /**
  * @brief Callback which is executed right before a test sequence is entered.
@@ -185,5 +192,12 @@ struct bp_test_counting_logger_t {
  * @param lgr   The logger to be wrapped.
  */
 void bp_test_counting_logger_init(bp_test_counting_logger_t *clgr, bp_test_logger_t *lgr);
+
+/**
+ * @brief Deinitialize a counting logger.
+ *
+ * @param clgr The counting logger to deinit.
+ */
+void bp_test_counting_logger_deinit_static(bp_test_counting_logger_t *clgr);
 
 #endif

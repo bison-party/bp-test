@@ -2,8 +2,14 @@
 #include "bp-test-common/logger.h"
 #include "bp-test-common/deps.h"
 
-void bp_test_logger_init_base(bp_test_logger_t *logger, const bp_test_logger_impl_t *impl) {
-    *(const bp_test_logger_impl_t **)&(logger->impl) = impl; 
+void bp_test_logger_init(bp_test_logger_t *lgr, const bp_obj_impl_t *obj_impl, 
+        const bp_test_logger_impl_t *lgr_impl) {
+    bp_obj_init(&lgr->base, obj_impl);
+    *(const bp_test_logger_impl_t **)&lgr->impl = lgr_impl; 
+}
+
+void bp_test_logger_deinit_static(bp_test_logger_t *lgr) {
+    bp_obj_deinit_static(&lgr->base);
 }
 
 static void bp_tcl_on_enter_seq(bp_test_logger_t *lgr, const bp_test_seq_t *seq);
@@ -15,6 +21,10 @@ static void bp_tcl_on_exit_step(bp_test_logger_t *lgr, const bp_test_pos_t *pos,
 static void bp_tcl_on_exit_seq(bp_test_logger_t *lgr, const bp_test_pos_t *pos,
         bp_test_step_action_t result);
 
+static const bp_obj_impl_t BP_TEST_COUNTING_LOGGER_OBJ_IMPL = {
+    .deinit = (void (*)(bp_obj_t *))bp_test_counting_logger_deinit_static
+};
+
 static const bp_test_logger_impl_t BP_TEST_COUNTING_LOGGER_IMPL = {
     .on_enter_seq = bp_tcl_on_enter_seq,
     .on_enter_step = bp_tcl_on_enter_step,
@@ -24,7 +34,7 @@ static const bp_test_logger_impl_t BP_TEST_COUNTING_LOGGER_IMPL = {
 };
 
 void bp_test_counting_logger_init(bp_test_counting_logger_t *clgr, bp_test_logger_t *lgr) {
-    bp_test_logger_init_base(&(clgr->base), &BP_TEST_COUNTING_LOGGER_IMPL);
+    bp_test_logger_init(&clgr->base, &BP_TEST_COUNTING_LOGGER_OBJ_IMPL, &BP_TEST_COUNTING_LOGGER_IMPL);
     
     clgr->num_seqs_entered = 0;
     clgr->num_steps_entered = 0;
@@ -36,8 +46,12 @@ void bp_test_counting_logger_init(bp_test_counting_logger_t *clgr, bp_test_logge
     clgr->lgr = lgr;
 }
 
+void bp_test_counting_logger_deinit_static(bp_test_counting_logger_t *clgr) {
+    bp_test_logger_deinit_static(&clgr->base);
+}
+
 static void bp_tcl_on_enter_seq(bp_test_logger_t *lgr, const bp_test_seq_t *seq) {
-    bp_test_counting_logger_t *clgr = bp_test_container_of(lgr, base, bp_test_counting_logger_t);
+    bp_test_counting_logger_t *clgr = (bp_test_counting_logger_t *)lgr;
 
     clgr->num_seqs_entered++;
     
@@ -47,7 +61,7 @@ static void bp_tcl_on_enter_seq(bp_test_logger_t *lgr, const bp_test_seq_t *seq)
 }
 
 static void bp_tcl_on_enter_step(bp_test_logger_t *lgr, const bp_test_pos_t *pos) {
-    bp_test_counting_logger_t *clgr = bp_test_container_of(lgr, base, bp_test_counting_logger_t);
+    bp_test_counting_logger_t *clgr = (bp_test_counting_logger_t *)lgr;
 
     clgr->num_steps_entered++;
     
@@ -58,7 +72,7 @@ static void bp_tcl_on_enter_step(bp_test_logger_t *lgr, const bp_test_pos_t *pos
 
 static void bp_tcl_log_from_test_step(bp_test_logger_t *lgr, const bp_test_pos_t *pos, 
         bp_test_log_level_t ll, unsigned int line, const char *func, const char *msg) {
-    bp_test_counting_logger_t *clgr = bp_test_container_of(lgr, base, bp_test_counting_logger_t);
+    bp_test_counting_logger_t *clgr = (bp_test_counting_logger_t *)lgr;
 
     clgr->num_log_calls++;
 
@@ -69,7 +83,7 @@ static void bp_tcl_log_from_test_step(bp_test_logger_t *lgr, const bp_test_pos_t
 
 static void bp_tcl_on_exit_step(bp_test_logger_t *lgr, const bp_test_pos_t *pos,
         bp_test_step_action_t result) {
-    bp_test_counting_logger_t *clgr = bp_test_container_of(lgr, base, bp_test_counting_logger_t);
+    bp_test_counting_logger_t *clgr = (bp_test_counting_logger_t *)lgr;
 
     clgr->num_steps_exited++;
 
@@ -80,7 +94,7 @@ static void bp_tcl_on_exit_step(bp_test_logger_t *lgr, const bp_test_pos_t *pos,
 
 static void bp_tcl_on_exit_seq(bp_test_logger_t *lgr, const bp_test_pos_t *pos,
         bp_test_step_action_t result) {
-    bp_test_counting_logger_t *clgr = bp_test_container_of(lgr, base, bp_test_counting_logger_t);
+    bp_test_counting_logger_t *clgr = (bp_test_counting_logger_t *)lgr;
 
     clgr->num_seqs_exited++;
 

@@ -7,10 +7,10 @@
 #include <stdint.h>
 #include <stdlib.h> // Just used for `size_t`.
 
-#include "bp-test-common/deps.h"
-#include "bp-test-common/fwd.h"
-#include "bp-test-common/logger.h"
-#include "bp-test-common/cookie.h"
+#include "test-common/deps.h"
+#include "test-common/fwd.h"
+#include "test-common/logger.h"
+#include "test-common/cookie.h"
 
 /**
  * @brief A single test step.

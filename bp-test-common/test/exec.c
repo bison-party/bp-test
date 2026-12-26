@@ -30,6 +30,21 @@ static bp_test_step_action_t routine_early_pass(bp_test_context_t *ctx, const vo
     return BP_TEST_STEP_ACTION_FAIL;
 }
 
+static const int EXPECTED_INT_COOKIE = 1;
+static const int UNEXPECTED_INT_COOKIE = 0;
+
+/**
+ * @brief This fails when cookie is NULL or when it doesn't equal 1!
+ *
+ * This will log 1 message on failure.
+ */
+static bp_test_step_action_t routine_expect_integer_cookie(bp_test_context_t *ctx, const void *cookie) {
+    BP_TEST_ASSERT_NON_NULL(ctx, cookie);
+    BP_TEST_EXPECT_EQ_INT(ctx, 1, *(const int *)cookie);
+
+    return BP_TEST_STEP_ACTION_CONTINUE;
+}
+
 #define TEST_EXEC_SUPPORTED_STEPS 16
 
 typedef struct exec_seq_case_t {
@@ -67,14 +82,31 @@ static const exec_seq_case_t CASES[] = {
     {
         "Early pass",
         {
-
             {"Always Pass Step", NULL, NULL, routine_always_pass}, 
             {"Early Pass Step", NULL, NULL, routine_early_pass}, 
             {"Always Pass Step", NULL, NULL, routine_always_pass}, 
             {0} 
         },
         1, BP_TEST_STEP_ACTION_EARLY_PASS, 1
-    }
+    },
+    {
+        "Simple cookie pass",
+        {
+
+            {"Simple cookie pass", &EXPECTED_INT_COOKIE, NULL, routine_expect_integer_cookie}, 
+            {0} 
+        },
+        0, BP_TEST_STEP_ACTION_CONTINUE, 0
+    },
+    {
+        "Simple cookie fail",
+        {
+
+            {"Simple cookie fail", &UNEXPECTED_INT_COOKIE, NULL, routine_expect_integer_cookie}, 
+            {0} 
+        },
+        0, BP_TEST_STEP_ACTION_FAIL, 1
+    },
 };
 static const size_t NUM_CASES = sizeof(CASES) / sizeof(CASES[0]);
 

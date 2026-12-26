@@ -1,5 +1,4 @@
 #include "bp-test-common/exec.h"
-#include <stdio.h>
 
 void bp_test_executor_init(bp_test_executor_t *ex, const bp_test_executor_impl_t *impl) {
     *(const bp_test_executor_impl_t **)&ex->impl = impl;

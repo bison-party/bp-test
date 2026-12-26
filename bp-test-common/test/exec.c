@@ -45,6 +45,20 @@ static bp_test_step_action_t routine_expect_integer_cookie(bp_test_context_t *ct
     return BP_TEST_STEP_ACTION_CONTINUE;
 }
 
+static int context_value = 0;
+
+/**
+ * @brief This will put `context_cookie` into the context with key "value".
+ */
+static bp_test_step_action_t routine_context_init(bp_test_context_t *ctx, const void *cookie) {
+    BP_TEST_ASSERT_IS_NULL(ctx, bp_test_context_get(ctx, "value"));
+    BP_TEST_ASSERT(ctx, bp_test_context_put(ctx, "value", &context_value));
+
+    // TODO finish filling this guy out.
+
+    return BP_TEST_STEP_ACTION_CONTINUE;
+}
+
 #define TEST_EXEC_SUPPORTED_STEPS 16
 
 typedef struct exec_seq_case_t {
@@ -101,12 +115,13 @@ static const exec_seq_case_t CASES[] = {
     {
         "Simple cookie fail",
         {
-
+            {"Always Pass Step", NULL, NULL, routine_always_pass}, 
             {"Simple cookie fail", &UNEXPECTED_INT_COOKIE, NULL, routine_expect_integer_cookie}, 
+            {"Always Pass Step", NULL, NULL, routine_always_pass}, 
             {0} 
         },
-        0, BP_TEST_STEP_ACTION_FAIL, 1
-    },
+        1, BP_TEST_STEP_ACTION_FAIL, 2
+    }
 };
 static const size_t NUM_CASES = sizeof(CASES) / sizeof(CASES[0]);
 

@@ -9,6 +9,8 @@
  *
  * @param suite_name        The name of the suite. Always Non-NULL.
  * @param get_executor      Get a pointer to the executor to test. Always Non-NULL.
+ *                          This is allowed return NULL in case of error. The result is always
+ *                          NULL checked in this suite's tests!
  * @param return_executor   Return the executor pointer. Always Non-NULL.
  *
  * @return `true` if and only if this entire suite passes!

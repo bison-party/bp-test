@@ -21,9 +21,11 @@ const bp_test_step_t STEP_ALWAYS_PASS = {
     .routine = routine_always_pass,
 };
 
-static const struct {
+#define TEST_EXEC_SUPPORTED_STEPS 16
+
+typedef struct exec_seq_case_t {
     char *case_name;
-    bp_test_step_t steps[16];
+    bp_test_step_t steps[TEST_EXEC_SUPPORTED_STEPS];
     
     size_t exp_final_pos_index;
     bp_test_step_action_t exp_final_result;
@@ -32,7 +34,9 @@ static const struct {
      * @brief Execpted number of log calls during sequence execution.
      */
     size_t exp_log_calls;
-} CASES[] = {
+} exec_seq_case_t;
+
+static const exec_seq_case_t CASES[] = {
     {
         "Always pass, single step",
         { 
@@ -44,16 +48,33 @@ static const struct {
 };
 static const size_t NUM_CASES = sizeof(CASES) / sizeof(CASES[0]);
 
-static bool test_test_executor(void) {
-    for (size_t ci = 0; ci < NUM_CASES; ci++) {
+/**
+ * @brief The index of the case run by `test_test_executor_case`.
+ */
+static size_t case_index = 0;
 
+static bool test_test_executor_case(void) {
+    TEST_ASSERT_TRUE(case_index < NUM_CASES);
+
+    const exec_seq_case_t *c = &CASES[case_index];
+
+    // Alright now we need to construct the sequence.
+    const bp_test_step_t *test_steps[TEST_EXEC_SUPPORTED_STEPS];
+    for (size_t si = 0; ; si++) {
+        if (c->steps[si].name) {
+            test_steps[si] = &(c->steps[si]);
+        } else {
+            test_steps[si] = NULL;
+            break;
+        }
     }
 
-    const bp_test_step_t *steps[] = { &STEP_ALWAYS_PASS, NULL }; 
-    const bp_test_seq_t seq = {
-        .name = "Single Step Seq",
-        .steps = steps
+    const bp_test_seq_t test_seq = {
+        .name = c->case_name,
+        .steps = test_steps
     };
+
+    // Now execute the sequence.
 
     bp_test_counting_logger_t clgr = {0};
     bp_test_counting_logger_init(&clgr, NULL);
@@ -61,17 +82,25 @@ static bool test_test_executor(void) {
     bp_test_pos_t final_pos;
     bp_test_step_action_t final_result;
 
+    TEST_LOG("Testing sequence \"%s\"\n", c->case_name);
+
     bp_test_executor_t *ex = get_test_executor();
     TEST_ASSERT_TRUE(ex);
 
+    bool ret_val = bp_test_exec(ex, &clgr.lgr, &test_seq, &final_pos, &final_result);
 
-    bp_test_counting_logger_init(&clgr, NULL);
-    bp_test_exec(ex, &clgr.lgr, &seq, &final_pos, &final_result);
+    TEST_EXPECT_EQ_UINT(c->exp_final_pos_index, final_pos.step_index);
+    TEST_EXPECT_EQ_PTR(test_steps[c->exp_final_pos_index], final_pos.step);
+    TEST_EXPECT_EQ_UINT(c->exp_final_result, final_result);
 
-    // Maybe iterating over a bunch of different sequences would be nice?
+    if (bp_test_step_action_is_pass(final_result)) {
+        TEST_ASSERT_TRUE(ret_val);
+    } else {
+        TEST_ASSERT_FALSE(ret_val);
+    }
 
     return_test_executor(ex);
-     
+
     TEST_SUCCEED();
 }
 
@@ -81,7 +110,11 @@ bool suite_executor(const char *suite_name, bp_test_executor_t *(*get_executor)(
     return_test_executor = return_executor;
 
     enter_suite(suite_name);
-    RUN_TEST(test_test_executor_single_step);
+
+    for (case_index = 0; case_index < NUM_CASES; case_index++) {
+        RUN_TEST(test_test_executor_case);
+    }
+
     return exit_suite();
 }
 

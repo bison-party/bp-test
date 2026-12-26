@@ -30,8 +30,13 @@ static bp_test_step_action_t routine_early_pass(bp_test_context_t *ctx, const vo
     return BP_TEST_STEP_ACTION_FAIL;
 }
 
-static const int EXPECTED_INT_COOKIE = 1;
-static const int UNEXPECTED_INT_COOKIE = 0;
+/*
+ * Here are some static cookie for convenience.
+ */
+
+static const int INT_COOKIE_0 = 0;
+static const int INT_COOKIE_1 = 1;
+static const int INT_COOKIE_2 = 2;
 
 /**
  * @brief This fails when cookie is NULL or when it doesn't equal 1!
@@ -45,16 +50,49 @@ static bp_test_step_action_t routine_expect_integer_cookie(bp_test_context_t *ct
     return BP_TEST_STEP_ACTION_CONTINUE;
 }
 
-static int context_value = 0;
+static int context_value;
 
 /**
- * @brief This will put `context_cookie` into the context with key "value".
+ * @brief This will put `context_value` into the context with key "value".
+ *
+ * It resets `context_value` to 0.
  */
 static bp_test_step_action_t routine_context_init(bp_test_context_t *ctx, const void *cookie) {
+    (void)cookie;
+
     BP_TEST_ASSERT_IS_NULL(ctx, bp_test_context_get(ctx, "value"));
+
+    context_value = 0;
     BP_TEST_ASSERT(ctx, bp_test_context_put(ctx, "value", &context_value));
 
-    // TODO finish filling this guy out.
+    return BP_TEST_STEP_ACTION_CONTINUE;
+}
+
+/**
+ * @brief This will search for "value" in the context map. If found, it will increment its value.
+ */
+static bp_test_step_action_t routine_context_modify(bp_test_context_t *ctx, const void *cookie) {
+    (void)cookie;
+
+    int *value = (int *)bp_test_context_get(ctx, "value");
+    BP_TEST_ASSERT_NON_NULL(ctx, value);
+    (*value)++;
+
+    return BP_TEST_STEP_ACTION_CONTINUE;
+}
+
+/**
+ * @brief This will search for "value" in the context map. Confirm its value matches what the 
+ * cookie points to. Then return "value" from the context map.
+ */
+static bp_test_step_action_t routine_context_deinit(bp_test_context_t *ctx, const void *cookie) {
+    int *value = (int *)bp_test_context_get(ctx, "value");
+    BP_TEST_ASSERT_NON_NULL(ctx, value);
+
+    BP_TEST_ASSERT_NON_NULL(ctx, cookie);
+    BP_TEST_EXPECT_EQ_INT(ctx, *(const int *)cookie, *value);
+
+    BP_TEST_ASSERT(ctx, bp_test_context_remove(ctx, "value"));
 
     return BP_TEST_STEP_ACTION_CONTINUE;
 }
@@ -107,7 +145,7 @@ static const exec_seq_case_t CASES[] = {
         "Simple cookie pass",
         {
 
-            {"Simple cookie pass", &EXPECTED_INT_COOKIE, NULL, routine_expect_integer_cookie}, 
+            {"Simple cookie pass", &INT_COOKIE_1, NULL, routine_expect_integer_cookie}, 
             {0} 
         },
         0, BP_TEST_STEP_ACTION_CONTINUE, 0
@@ -116,11 +154,26 @@ static const exec_seq_case_t CASES[] = {
         "Simple cookie fail",
         {
             {"Always Pass Step", NULL, NULL, routine_always_pass}, 
-            {"Simple cookie fail", &UNEXPECTED_INT_COOKIE, NULL, routine_expect_integer_cookie}, 
+            {"Simple cookie fail", &INT_COOKIE_0, NULL, routine_expect_integer_cookie}, 
             {"Always Pass Step", NULL, NULL, routine_always_pass}, 
             {0} 
         },
         1, BP_TEST_STEP_ACTION_FAIL, 2
+    },
+    {
+        "Basic map usage",
+        {
+            {"Place value", NULL, NULL, routine_context_init}, 
+            {"Increment value", NULL, NULL, routine_context_modify}, 
+            {"Increment value", NULL, NULL, routine_context_modify}, 
+            {"Confirm value", &INT_COOKIE_2, NULL, routine_context_deinit}, 
+
+            {"Place value", NULL, NULL, routine_context_init}, 
+            {"Increment value", NULL, NULL, routine_context_modify}, 
+            {"Confirm value", &INT_COOKIE_1, NULL, routine_context_deinit}, 
+            {0} 
+        },
+        6, BP_TEST_STEP_ACTION_CONTINUE, 0
     }
 };
 static const size_t NUM_CASES = sizeof(CASES) / sizeof(CASES[0]);

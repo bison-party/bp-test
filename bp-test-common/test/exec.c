@@ -99,6 +99,12 @@ static bool test_test_executor_case(void) {
         TEST_ASSERT_FALSE(ret_val);
     }
 
+    TEST_EXPECT_EQ_SIZE(1, clgr.num_seqs_entered);
+    TEST_EXPECT_EQ_SIZE(c->exp_final_pos_index + 1, clgr.num_steps_entered);
+    TEST_EXPECT_EQ_SIZE(c->exp_log_calls, clgr.num_log_calls);
+    TEST_EXPECT_EQ_SIZE(c->exp_final_pos_index + 1, clgr.num_steps_exited);
+    TEST_EXPECT_EQ_SIZE(1, clgr.num_seqs_exited);
+
     return_test_executor(ex);
 
     TEST_SUCCEED();

@@ -97,6 +97,17 @@ static bp_test_step_action_t routine_context_deinit(bp_test_context_t *ctx, cons
     return BP_TEST_STEP_ACTION_CONTINUE;
 }
 
+/** 
+ * @brief Just log 100 times.
+ */
+static bp_test_step_action_t routine_log_many(bp_test_context_t *ctx, const void *cookie) {
+    (void)cookie;
+    for (size_t i = 0; i < 100; i++) {
+        BP_TEST_WARN(ctx, "Warning message! (%zu)", i);
+    }
+    return BP_TEST_STEP_ACTION_CONTINUE;
+}
+
 #define TEST_EXEC_SUPPORTED_STEPS 16
 
 typedef struct exec_seq_case_t {
@@ -174,7 +185,15 @@ static const exec_seq_case_t CASES[] = {
             {0} 
         },
         6, BP_TEST_STEP_ACTION_CONTINUE, 0
-    }
+    },
+    {
+        "Log many",
+        { 
+            {"Log many", NULL, NULL, routine_log_many}, 
+            {0} 
+        },
+        0, BP_TEST_STEP_ACTION_CONTINUE, 100
+    },
 };
 static const size_t NUM_CASES = sizeof(CASES) / sizeof(CASES[0]);
 

@@ -94,11 +94,11 @@ static inline bool run_test(const char *test_name, bool (*test)(void)) {
 
 static inline bool exit_suite(void) {
     if (__curr_suite_fails > 0) {
-        SUITE_LOG("%u out of %u test(s) FAILED\n", __curr_suite_fails, __curr_suite_tests); 
+        SUITE_LOG("%u out of %u test(s) FAILED\n\n", __curr_suite_fails, __curr_suite_tests); 
         return false;
     }
 
-    SUITE_LOG("All %u test(s) PASSED\n",  __curr_suite_tests);
+    SUITE_LOG("All %u test(s) PASSED\n\n",  __curr_suite_tests);
     return true;
 }
 

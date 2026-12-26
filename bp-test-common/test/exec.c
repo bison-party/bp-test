@@ -187,6 +187,17 @@ static const exec_seq_case_t CASES[] = {
         6, BP_TEST_STEP_ACTION_CONTINUE, 0
     },
     {
+        "Basic map failure",
+        {
+            {"Place value", NULL, NULL, routine_context_init}, 
+            {"Increment value", NULL, NULL, routine_context_modify}, 
+            {"Increment value", NULL, NULL, routine_context_modify}, 
+            {"Place value", NULL, NULL, routine_context_init}, 
+            {0} 
+        },
+        3, BP_TEST_STEP_ACTION_FAIL, 1
+    },
+    {
         "Log many",
         { 
             {"Log many", NULL, NULL, routine_log_many}, 

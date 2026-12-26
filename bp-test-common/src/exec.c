@@ -74,7 +74,9 @@ static bool bp_test_local_exec(bp_test_executor_t *ex, bp_test_logger_t *lgr,
 
         bp_test_context_on_exit_step(&ctx, result);
 
-        if (!bp_test_pos_has_next(pos)) {
+        if (result == BP_TEST_STEP_ACTION_EARLY_PASS ||
+            result == BP_TEST_STEP_ACTION_FAIL ||
+            !bp_test_pos_has_next(pos)) {
             bp_test_context_on_exit_seq(&ctx, result);
 
             if (final_pos) {

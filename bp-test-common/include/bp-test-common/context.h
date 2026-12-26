@@ -277,19 +277,6 @@ void bp_test_context_logf(bp_test_context_t *ctx, bp_test_log_level_t ll, unsign
 #define BP_TEST_DEBUG(ctx, fmt, ...) \
     bp_test_context_logf(ctx, BP_TEST_LOG_LEVEL_DEBUG, __LINE__, __func__, fmt, ##__VA_ARGS__)
 
-/*
- * Exit test step helpers.
- */
-
-#define BP_TEST_STEP_CONTINUE() \
-    return BP_TEST_STEP_ACTION_CONTINUE
-
-#define BP_TEST_STEP_EARLY_PASS() \
-    return BP_TEST_STEP_ACTION_EARLY_PASS
-
-#define BP_TEST_STEP_FAIL() \
-    return BP_TEST_STEP_ACTION_FAIL
-
 #define BP_TEST_EXPECT_EQ(fmt, typ, exp, act) \
     do { \
         if ((typ)(exp) != (typ)(act)) { \

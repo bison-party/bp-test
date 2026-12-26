@@ -6,20 +6,29 @@ static void (*return_test_executor)(bp_test_executor_t *) = NULL;
 
 /**
  * @brief This routine is a no-op which always succeeds.
+ *
+ * It also logs one time and uses the vanilla exit strategy of just returning an action code.
  */
 static bp_test_step_action_t routine_always_pass(bp_test_context_t *ctx, const void *cookie) {
     (void)ctx;
     (void)cookie;
 
-    BP_TEST_STEP_CONTINUE();
+    BP_TEST_INFO(ctx, "Hello");
+
+    return BP_TEST_STEP_ACTION_CONTINUE;
 }
 
-const bp_test_step_t STEP_ALWAYS_PASS = {
-    .name = "Always Pass Step",
-    .cookie = NULL,
-    .cookie_impl = NULL,
-    .routine = routine_always_pass,
-};
+/**
+ * @brief This routine uses the context leave function with the early pass action.
+ */
+static bp_test_step_action_t routine_early_pass(bp_test_context_t *ctx, const void *cookie) {
+    (void)cookie;
+
+    bp_test_context_early_pass(ctx);
+
+    // Should never make it here.
+    return BP_TEST_STEP_ACTION_FAIL;
+}
 
 #define TEST_EXEC_SUPPORTED_STEPS 16
 
@@ -43,7 +52,28 @@ static const exec_seq_case_t CASES[] = {
             {"Always Pass Step", NULL, NULL, routine_always_pass}, 
             {0} 
         },
-        0, BP_TEST_STEP_ACTION_CONTINUE, 0
+        0, BP_TEST_STEP_ACTION_CONTINUE, 1
+    },
+    {
+        "Always pass, double step",
+        {
+
+            {"Always Pass Step", NULL, NULL, routine_always_pass}, 
+            {"Always Pass Step", NULL, NULL, routine_always_pass}, 
+            {0} 
+        },
+        1, BP_TEST_STEP_ACTION_CONTINUE, 2
+    },
+    {
+        "Early pass",
+        {
+
+            {"Always Pass Step", NULL, NULL, routine_always_pass}, 
+            {"Early Pass Step", NULL, NULL, routine_early_pass}, 
+            {"Always Pass Step", NULL, NULL, routine_always_pass}, 
+            {0} 
+        },
+        1, BP_TEST_STEP_ACTION_EARLY_PASS, 1
     }
 };
 static const size_t NUM_CASES = sizeof(CASES) / sizeof(CASES[0]);

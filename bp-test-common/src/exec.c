@@ -1,7 +1,23 @@
 #include "bp-test-common/exec.h"
 
-bool bp_test_exec(bp_test_logger_t *lgr, const bp_test_seq_t *seq, bp_test_pos_t *final_pos, 
-        bp_test_step_action_t *final_result) {
+void bp_test_executor_init(bp_test_executor_t *ex, const bp_test_executor_impl_t *impl) {
+    *(const bp_test_executor_impl_t **)&ex->impl = impl;
+}
+
+static bool bp_test_local_exec(bp_test_executor_t *ex, bp_test_logger_t *lgr, 
+        const bp_test_seq_t *seq, bp_test_pos_t *final_pos, bp_test_step_action_t *final_result);
+
+static const bp_test_executor_impl_t BP_TEST_LOCAL_EXECUTOR_IMPL = {
+    .exec = bp_test_local_exec
+};
+
+void bp_test_local_executor_init(bp_test_local_executor_t *lex) {
+    bp_test_executor_init(&lex->ex, &BP_TEST_LOCAL_EXECUTOR_IMPL);
+}
+
+static bool bp_test_local_exec(bp_test_executor_t *ex, bp_test_logger_t *lgr, 
+        const bp_test_seq_t *seq, bp_test_pos_t *final_pos, bp_test_step_action_t *final_result) {
+    (void)ex;
 
     bp_test_context_t ctx = {0};
     bp_test_context_init(&ctx, lgr, seq);
@@ -57,7 +73,9 @@ bool bp_test_exec(bp_test_logger_t *lgr, const bp_test_seq_t *seq, bp_test_pos_t
 
         bp_test_context_on_exit_step(&ctx, result);
 
-        if (!bp_test_pos_has_next(pos)) {
+        if (result == BP_TEST_STEP_ACTION_EARLY_PASS ||
+            result == BP_TEST_STEP_ACTION_FAIL ||
+            !bp_test_pos_has_next(pos)) {
             bp_test_context_on_exit_seq(&ctx, result);
 
             if (final_pos) {

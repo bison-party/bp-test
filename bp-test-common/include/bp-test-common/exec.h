@@ -4,9 +4,43 @@
 #include "bp-test-common/seq.h"
 #include "bp-test-common/context.h"
 
+typedef struct bp_test_executor_t bp_test_executor_t;
+typedef struct bp_test_executor_impl_t bp_test_executor_impl_t;
+
+/**
+ * @brief A test executor is an object which is capable of executing a test sequence.
+ *
+ * The executor chosen shouldn't really have an affect on whether or not the test succeeds.
+ * The executor more so determines *where* the test sequence runs.
+ *
+ * For example, a simple executor may just execute the steps in the calling thread. This
+ * is sufficient but inconvenient. A failing test may crash the whole program. A more complex
+ * executor (on linux) may fork a process for the sequence to execute in.
+ */
+struct bp_test_executor_t {
+    const bp_test_executor_impl_t * const impl;
+};
+
+struct bp_test_executor_impl_t {
+    /**
+     * @see bp_test_exec
+     */
+    bool (*exec)(bp_test_executor_t *ex, bp_test_logger_t *lgr, const bp_test_seq_t *seq, 
+        bp_test_pos_t *final_pos, bp_test_step_action_t *final_result);
+};
+
+/**
+ * @brief Initialize a test executor.
+ *
+ * @param ex    The executor to init. Always Non-NULL.
+ * @param impl  The vtable to use. Always Non-NULL.
+ */
+void bp_test_executor_init(bp_test_executor_t *ex, const bp_test_executor_impl_t *impl);
+
 /**
  * @brief Execute a test sequence.
  *
+ * @param[in] ex            The test executor being used.
  * @param[in] lgr           The logger to use.
  * @param[in] seq           The test sequence to execute. Always Non-NULL.
  * @param[out] final_pos    The position of the last step to execute. 
@@ -17,8 +51,30 @@
  * In the case that `seq` is an empty test sequence, `final_pos` (when given) will be given value
  * `(seq, NULL)` for fields `(seq, step)`. `final_result` (when given) will be given value 
  * `BP_TEST_STEP_ACTION_CONTINUE`.
+ *
+ * A test sequence should have its steps executed in order, with appropriate logging handlers
+ * being called between steps.
  */
-bool bp_test_exec(bp_test_logger_t *lgr, const bp_test_seq_t *seq, bp_test_pos_t *final_pos, 
-        bp_test_step_action_t *final_result);
+static inline bool bp_test_exec(bp_test_executor_t *ex, bp_test_logger_t *lgr, 
+        const bp_test_seq_t *seq, bp_test_pos_t *final_pos, bp_test_step_action_t *final_result) {
+    return ex->impl->exec(ex, lgr, seq, final_pos, final_result);
+}
+
+typedef struct bp_test_local_executor_t bp_test_local_executor_t;
+
+/**
+ * @brief This is the most portable and lightweight executor. It runs entirely in
+ * the calling thread's context.
+ */
+struct bp_test_local_executor_t {
+    bp_test_executor_t ex;
+};
+
+/**
+ * @brief Initialize a local test executor.
+ *
+ * @param lex   The local test executor to initialize. Always Non-NULL.
+ */
+void bp_test_local_executor_init(bp_test_local_executor_t *lex);
 
 #endif

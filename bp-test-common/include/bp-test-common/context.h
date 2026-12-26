@@ -277,6 +277,46 @@ void bp_test_context_logf(bp_test_context_t *ctx, bp_test_log_level_t ll, unsign
 #define BP_TEST_DEBUG(ctx, fmt, ...) \
     bp_test_context_logf(ctx, BP_TEST_LOG_LEVEL_DEBUG, __LINE__, __func__, fmt, ##__VA_ARGS__)
 
+#define BP_TEST_EXPECT_EQ(ctx, fmt, typ, exp, act) \
+    do { \
+        if ((typ)(exp) != (typ)(act)) { \
+            BP_TEST_ERROR(ctx, "Comparison failure. expected=" fmt " actual=" fmt, (typ)(exp), (typ)(act)); \
+        } \
+    } while (0)
+
+#define BP_TEST_EXPECT_EQ_INT(ctx, exp, act)     BP_TEST_EXPECT_EQ(ctx, "%d", int, exp, act)
+#define BP_TEST_EXPECT_EQ_UINT(ctx, exp, act)    BP_TEST_EXPECT_EQ(ctx, "%u", unsigned int, exp, act)
+#define BP_TEST_EXPECT_EQ_SIZE(ctx, exp, act)    BP_TEST_EXPECT_EQ(ctx, "%zu", size_t, exp, act)
+#define BP_TEST_EXPECT_EQ_PTR(ctx, exp, act)     BP_TEST_EXPECT_EQ(ctx, "%p", const void *, exp, act)
+
+#define BP_TEST_ASSERT_NON_NULL(ctx, ptr) \
+    do { \
+        if ((ptr) == NULL) { \
+            BP_TEST_ERROR(ctx, "Pointer is NULL"); \
+        } \
+    } while (0)
+
+#define BP_TEST_ASSERT_IS_NULL(ctx, ptr) \
+    do { \
+        if ((ptr) != NULL) { \
+            BP_TEST_ERROR(ctx, "Pointer is not NULL unexpectedly"); \
+        } \
+    } while (0)
+
+#define BP_TEST_ASSERT(ctx, cond) \
+    do { \
+        if (!(cond)) { \
+            BP_TEST_ERROR(ctx, "Condition failed"); \
+        } \
+    } while (0)
+
+#define BP_TEST_ASSERT_FALSE(ctx, cond) \
+    do { \
+        if (cond) { \
+            BP_TEST_ERROR(ctx, "Condition succeeded unexpectedly"); \
+        } \
+    } while (0)
+
 /**
  * @brief Context wrapper around `bp_test_logger_on_exit_step`.
  */

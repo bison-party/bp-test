@@ -277,6 +277,45 @@ void bp_test_context_logf(bp_test_context_t *ctx, bp_test_log_level_t ll, unsign
 #define BP_TEST_DEBUG(ctx, fmt, ...) \
     bp_test_context_logf(ctx, BP_TEST_LOG_LEVEL_DEBUG, __LINE__, __func__, fmt, ##__VA_ARGS__)
 
+/*
+ * Exit test step helpers.
+ */
+
+#define BP_TEST_STEP_CONTINUE() \
+    return BP_TEST_STEP_ACTION_CONTINUE
+
+#define BP_TEST_STEP_EARLY_PASS() \
+    return BP_TEST_STEP_ACTION_EARLY_PASS
+
+#define BP_TEST_STEP_FAIL() \
+    return BP_TEST_STEP_ACTION_FAIL
+
+#define BP_TEST_EXPECT_EQ(fmt, typ, exp, act) \
+    do { \
+        if ((typ)(exp) != (typ)(act)) { \
+            BP_TEST_ERROR("Comparison failure. expected=" fmt " actual=" fmt "\n", (typ)(exp), (typ)(act)); \
+        } \
+    while (0)
+
+#define BP_TEST_EXPECT_EQ_INT(exp, act)     BP_TEST_EXPECT_EQ("%d", int, exp, act)
+#define BP_TEST_EXPECT_EQ_UINT(exp, act)    BP_TEST_EXPECT_EQ("%u", unsigned int, exp, act)
+#define BP_TEST_EXPECT_EQ_SIZE(exp, act)    BP_TEST_EXPECT_EQ("%zu", size_t, exp, act)
+#define BP_TEST_EXPECT_EQ_PTR(exp, act)     BP_TEST_EXPECT_EQ("%p", const void *, exp, act)
+
+#define BP_TEST_ASSERT(cond) \
+    do { \
+        if (!(cond)) { \
+            BP_TEST_ERROR("Condition failed\n"); \
+        } \
+    } while (0)
+
+#define BP_TEST_ASSERT_FALSE(cond) \
+    do { \
+        if (cond) { \
+            BP_TEST_ERROR("Condition succeeded unexpectedly\n"); \
+        } \
+    } while (0)
+
 /**
  * @brief Context wrapper around `bp_test_logger_on_exit_step`.
  */

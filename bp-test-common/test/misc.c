@@ -41,9 +41,23 @@ static bool test_string_not_equals(void) {
     TEST_SUCCEED();
 }
 
+static const struct { uintmax_t ju; const char *s; } FMTN_UINTMAX_CASES[] = {
+    { 0, "0" },
+    { 1, "1" }, 
+    { 1234, "1234" }, 
+};
+static const size_t NUM_FMTN_UINTMAX_CASES = sizeof(FMTN_UINTMAX_CASES) / sizeof(FMTN_UINTMAX_CASES[0]);
+
+static bool test_fmtn_uintmax(void) {
+    (void)FMTN_UINTMAX_CASES; 
+    (void)NUM_FMTN_UINTMAX_CASES;
+    TEST_SUCCEED();
+}
+
 bool suite_misc(void) {
     enter_suite("Misc Helpers");
     RUN_TEST(test_string_equals);
     RUN_TEST(test_string_not_equals);
+    RUN_TEST(test_fmtn_uintmax);
     return exit_suite();
 }

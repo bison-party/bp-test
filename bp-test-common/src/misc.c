@@ -20,6 +20,16 @@ bool bp_test_string_equals(const char *s0, const char *s1) {
     return false;
 }
 
+size_t bp_test_string_len(const char *s) {
+    const char *iter = s;
+
+    while (*iter != '\0') {
+        iter++;
+    }
+
+    return (size_t)((uintptr_t)iter - (uintptr_t)s);
+}
+
 unsigned int bp_test_fmtn_uintmax(char *buf, size_t n, uintmax_t ju) {
     if (n == 0) {
         return 0;

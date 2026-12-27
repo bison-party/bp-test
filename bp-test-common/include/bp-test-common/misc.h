@@ -17,6 +17,15 @@
 bool bp_test_string_equals(const char *s0, const char *s1);
 
 /**
+ * @brief Compute the length of a Null Terminated string.
+ * 
+ * @param s The string. Always Non-NULL.
+ *
+ * @return The number of characters in `s` excluding the null terminator.
+ */
+size_t bp_test_string_len(const char *s);
+
+/**
  * @brief Generate the string version of a uintmax_t!
  *
  * @param buf   The buffer to write the resulting string to. Always Non-NULL.

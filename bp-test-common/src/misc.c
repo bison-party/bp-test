@@ -20,21 +20,7 @@ bool bp_test_string_equals(const char *s0, const char *s1) {
     return false;
 }
 
-/**
- * @brief Generate the string version of a uintmax_t!
- *
- * @param buf   The buffer to write the resulting string to. Always Non-NULL.
- * @param n     The size of the buffer. 
- * @param zu    The uintmax_t to convert.
- *
- * @return  The number of characters written to `buf` excluding the
- *          NULL terminator (which is written!). If the buffer is
- *          not large enough, this writes as many characters as 
- *          possible! (This function never errors out)
- *          Note if `n` is 0, this function does ABSOLUTELY NOTHING,
- *          and returns 0.
- */
-static unsigned int bp_test_fmtn_uintmax(char *buf, size_t n, uintmax_t ju) {
+unsigned int bp_test_fmtn_uintmax(char *buf, size_t n, uintmax_t ju) {
     if (n == 0) {
         return 0;
     }
@@ -69,14 +55,6 @@ static unsigned int bp_test_fmtn_uintmax(char *buf, size_t n, uintmax_t ju) {
     /* Note that we don't increment the written count after writing the NULL terminator! */
 
     return written;
-}
-
-unsigned int bp_test_fmtn_uint(char *buf, size_t n, unsigned int u) {
-    return bp_test_fmtn_uintmax(buf, n, (uintmax_t)u); 
-}
-
-unsigned int bp_test_fmtn_size(char *buf, size_t n, size_t zu) {
-    return bp_test_fmtn_uintmax(buf, n, (uintmax_t)zu);
 }
 
 unsigned int bp_test_fmtn_hex(char *buf, size_t n, uintmax_t ju,

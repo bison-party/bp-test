@@ -99,7 +99,7 @@ static bool test_fmtn_uintmax(void) {
 
         const unsigned int written = bp_test_fmtn_uintmax(bigbuf, c->buf_len, c->ju); 
         TEST_ASSERT_TRUE(bp_test_string_equals(c->s, bigbuf));
-        TEST_EXPECT_EQ_SIZE(bp_test_string_len(c->s), written);
+        TEST_EXPECT_EQ_UINT(bp_test_string_len(c->s), written);
     }
 
     // An n value of 0 should just return 0 with no other expected behavior!
@@ -108,11 +108,63 @@ static bool test_fmtn_uintmax(void) {
     TEST_SUCCEED();
 }
 
+typedef struct {
+    size_t n;
+    uintmax_t ju;
+    size_t digits;
+    bool zero_padded;
+
+    const char *s;
+} fmtn_hex_case_t;
+
+static const fmtn_hex_case_t FMTN_HEX_CASES[] = {
+    { 1, 0, 8, false, "" },
+    { 1, 0, 8, true, "" },
+
+    { 2, 0, 8, false, "0" },
+    { 2, 0, 8, true, "0" },
+    { 9, 0, 8, true, "00000000" },
+
+    { 4, 0xa1, 2, false, "a1" },
+    { 4, 0xa1, 4, false, "a1" },
+
+    /* NOTE that in this case characters are truncated from the right side of the number! */
+    { 4, 0xa1, 4, true, "00a" },
+    { 4, 0x10a1, 8, false, "10a" },
+
+    { 100, 0x10a1, 3, false, "0a1" },
+    { 100, 0xa1, 3, false, "a1" },
+
+    { 100, 0xa123bcda, 8, false, "a123bcda" },
+    { 100, 0xa123bcda, 10, true, "00a123bcda" },
+};
+static const size_t  NUM_FMTN_HEX_CASES = sizeof(FMTN_HEX_CASES) / sizeof(FMTN_HEX_CASES[0]);
+
+static bool test_fmtn_hex(void) {
+    char bigbuf[1024];
+
+    for (size_t i = 0; i < NUM_FMTN_HEX_CASES; i++) {
+        const fmtn_hex_case_t *c = &FMTN_HEX_CASES[i];
+
+        TEST_ASSERT_TRUE(c->n <= sizeof(bigbuf));
+        const unsigned written = bp_test_fmtn_hex(bigbuf, c->n, c->ju, c->digits, c->zero_padded);
+        TEST_ASSERT_TRUE(bp_test_string_equals(c->s, bigbuf));
+        TEST_EXPECT_EQ_UINT(bp_test_string_len(c->s), written);
+    }
+
+    // An n value of 0 should just return 0 with no other expected behavior!
+    TEST_EXPECT_EQ_SIZE(0, bp_test_fmtn_hex(bigbuf, 0, 0, 0, false));
+
+    TEST_SUCCEED();
+}
+
+
 bool suite_misc(void) {
     enter_suite("Misc Helpers");
     RUN_TEST(test_string_equals);
     RUN_TEST(test_string_not_equals);
     RUN_TEST(test_string_len);
     RUN_TEST(test_fmtn_uintmax);
+    RUN_TEST(test_fmtn_hex);
     return exit_suite();
 }

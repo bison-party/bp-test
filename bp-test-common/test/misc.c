@@ -82,6 +82,9 @@ static const fmtn_uintmax_case_t FMTN_UINTMAX_CASES[] = {
     { 0, 1, "" },
     { 0, 2, "0" },
 
+    { 1000, 5, "1000" },
+    { 1000, 4, "100" },
+
     /* 
      * I wanted to have the MAX value compiled in here too... however, it gets stringified with
      * parens.
@@ -137,6 +140,8 @@ static const fmtn_hex_case_t FMTN_HEX_CASES[] = {
 
     { 100, 0xa123bcda, 8, false, "a123bcda" },
     { 100, 0xa123bcda, 10, true, "00a123bcda" },
+
+    { 4, 0x1, 8, true, "000" },
 };
 static const size_t  NUM_FMTN_HEX_CASES = sizeof(FMTN_HEX_CASES) / sizeof(FMTN_HEX_CASES[0]);
 

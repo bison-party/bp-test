@@ -51,20 +51,24 @@ unsigned int bp_test_fmtn_uintmax(char *buf, size_t n, uintmax_t ju) {
     }
 
     while (ju != 0) {
-        tmp_buf[num_digits++] = ju % 10;
+        tmp_buf[num_digits++] = '0' + (ju % 10);
         ju /= 10;
     }
 
-    size_t written;
-    for (written = 0; written < n - 1; written++) {
+    size_t digits_to_write = num_digits;
+    if (num_digits > n - 1) {
+        digits_to_write = n - 1;
+    }
+
+    for (size_t written = 0; written < digits_to_write; written++) {
         buf[written] = tmp_buf[num_digits - 1 - written];
     }
 
-    buf[written] = '\0';
+    buf[digits_to_write] = '\0';
 
     /* Note that we don't increment the written count after writing the NULL terminator! */
 
-    return written;
+    return digits_to_write;
 }
 
 unsigned int bp_test_fmtn_hex(char *buf, size_t n, uintmax_t ju,

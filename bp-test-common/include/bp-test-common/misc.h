@@ -96,4 +96,20 @@ unsigned int bp_test_fmtn_hex(char *buf, size_t n, uintmax_t ju,
  */
 unsigned int bp_test_fmtn_int(char *buf, size_t n, int d);
 
+/**
+ * @brief Copy a string into a buffer of length `n`.
+ *
+ * @param buf   The buffer to copy into. Always Non-NULL.
+ * @param n     The size of the buffer.
+ * @param s     The null termintaed string to copy. Always Non-NULL.
+ *
+ * @return  The number of characters written to `buf` excluding the
+ *          NULL terminator (which is written!). If the buffer is
+ *          not large enough, this writes as many characters as 
+ *          possible! (This function never errors out)
+ *          Note if `n` is 0, this function does ABSOLUTELY NOTHING,
+ *          and returns 0.
+ */
+unsigned int bp_test_fmtn_str(char *buf, size_t n, const char *s);
+
 #endif

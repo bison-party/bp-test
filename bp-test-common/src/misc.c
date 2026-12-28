@@ -157,3 +157,18 @@ unsigned int bp_test_fmtn_int(char *buf, size_t n, int d) {
     /* We add 1 because we already wrote the '-' sign */
     return bp_test_fmtn_uint(buf + 1, n - 1, u) + 1;
 }
+
+unsigned int bp_test_fmtn_str(char *buf, size_t n, const char *s) {
+    if (n == 0) {
+        return 0;
+    }
+
+    size_t written;
+    for (written = 0; s[written] && written < n - 1; written++) {
+        buf[written] = s[written];
+    }
+
+    buf[written] = '\0';
+
+    return written;
+}

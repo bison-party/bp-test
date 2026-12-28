@@ -158,6 +158,51 @@ static bool test_fmtn_hex(void) {
     TEST_SUCCEED();
 }
 
+typedef struct {
+    size_t n;
+    int d;
+
+    const char *s;
+} fmtn_int_case_t;
+static const fmtn_int_case_t FMTN_INT_CASES[] = {
+    { 1, 0, "" },
+    { 1, 1, "" },
+    { 1, -1, "" },
+
+    { 2, 0, "0" },
+    { 2, 1, "1" },
+
+    { 3, -1, "-1" },
+    { 2, -1, "-" },
+
+    { 6, -123, "-123" },
+    { 5, -123, "-123" },
+    { 3, -123, "-1" },
+    { 2, -123, "-" },
+
+    { 10, 2456, "2456" },
+    { 5, 2456, "2456" },
+    { 4, 2456, "245" },
+};
+static const size_t NUM_FMTN_INT_CASES = sizeof(FMTN_INT_CASES) / sizeof(FMTN_INT_CASES[0]);
+
+static bool test_fmtn_int(void) {
+    char bigbuf[1024];
+
+    for (size_t i = 0; i < NUM_FMTN_INT_CASES; i++) {
+        const fmtn_int_case_t *c = &FMTN_INT_CASES[i];
+
+        TEST_ASSERT_TRUE(c->n <= sizeof(bigbuf));
+        const unsigned written =  bp_test_fmtn_int(bigbuf, c->n, c->d);
+        TEST_ASSERT_TRUE(bp_test_string_equals(c->s, bigbuf));
+        TEST_EXPECT_EQ_UINT(bp_test_string_len(c->s), written);
+    }
+
+    // An n value of 0 should just return 0 with no other expected behavior!
+    TEST_EXPECT_EQ_SIZE(0, bp_test_fmtn_int(bigbuf, 0, 0));
+
+    TEST_SUCCEED();
+}
 
 bool suite_misc(void) {
     enter_suite("Misc Helpers");
@@ -166,5 +211,6 @@ bool suite_misc(void) {
     RUN_TEST(test_string_len);
     RUN_TEST(test_fmtn_uintmax);
     RUN_TEST(test_fmtn_hex);
+    RUN_TEST(test_fmtn_int);
     return exit_suite();
 }

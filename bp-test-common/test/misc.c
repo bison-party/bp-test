@@ -1,0 +1,221 @@
+
+#include "bp-test-common/test/misc.h"
+#include "bp-test-common/test/test.h"
+
+#include "bp-test-common/misc.h"
+
+#include <limits.h>
+
+static const char *STREQ_CASES[][2] = {
+    {"", ""},
+    {"a", "a"},
+    {"abc", "abc"},
+    {"abc123", "abc123"},
+};
+static const size_t NUM_STREQ_CASES = sizeof(STREQ_CASES) / sizeof(STREQ_CASES[0]);
+
+static bool test_string_equals(void) {
+
+    for (size_t i = 0; i < NUM_STREQ_CASES; i++) {
+        TEST_ASSERT_TRUE(bp_test_string_equals(STREQ_CASES[i][0], STREQ_CASES[i][1]));
+    }
+    TEST_SUCCEED();
+}
+
+static const char *STRNEQ_CASES[][2] = {
+    {"", "a"},
+    {"a", ""},
+    {"", "ab"},
+    {"ab", ""},
+
+    {"ab", "a"},
+    {"a", "ab"},
+
+    {"a", "b"},
+    {"123", "124"},
+    {"123", "133"},
+};
+static const size_t NUM_STRNEQ_CASES = sizeof(STRNEQ_CASES) / sizeof(STRNEQ_CASES[0]);
+
+static bool test_string_not_equals(void) {
+    for (size_t i = 0; i < NUM_STRNEQ_CASES; i++) {
+        TEST_ASSERT_FALSE(bp_test_string_equals(STRNEQ_CASES[i][0], STRNEQ_CASES[i][1]));
+    }
+    TEST_SUCCEED();
+}
+
+static const struct { const char *s; size_t n; } STRLEN_CASES[] = {
+    { "", 0 },
+    { "x", 1 },
+    { "abcd", 4 },
+    { "0123456789", 10 },
+};
+static const size_t NUM_STRLEN_CASES = sizeof(STRLEN_CASES) / sizeof(STRLEN_CASES[0]);
+
+static bool test_string_len(void) {
+    for (size_t i = 0; i < NUM_STRLEN_CASES; i++) {
+        TEST_EXPECT_EQ_SIZE(STRLEN_CASES[i].n, bp_test_string_len(STRLEN_CASES[i].s));
+    }
+
+    TEST_SUCCEED();
+}
+
+typedef struct { 
+    uintmax_t ju; 
+    size_t buf_len;
+    const char *s; 
+} fmtn_uintmax_case_t;
+
+static const fmtn_uintmax_case_t FMTN_UINTMAX_CASES[] = {
+    { 1, 2, "1" },
+    { 1, 4, "1" },
+    { 1, 1, "" },
+
+    { 123, 10, "123" },
+    { 123, 4, "123" },
+    { 123, 3, "12" },
+    { 123, 2, "1" },
+    { 123, 1, "" },
+
+    { 123456, 10, "123456" },
+
+    { 0, 1, "" },
+    { 0, 2, "0" },
+
+    { 1000, 5, "1000" },
+    { 1000, 4, "100" },
+
+    /* 
+     * I wanted to have the MAX value compiled in here too... however, it gets stringified with
+     * parens.
+     */
+};
+static const size_t NUM_FMTN_UINTMAX_CASES = sizeof(FMTN_UINTMAX_CASES) / sizeof(FMTN_UINTMAX_CASES[0]);
+
+static bool test_fmtn_uintmax(void) {
+    char bigbuf[1024];
+
+    for (size_t i = 0; i < NUM_FMTN_UINTMAX_CASES; i++) {
+        const fmtn_uintmax_case_t *c = &FMTN_UINTMAX_CASES[i];
+
+        TEST_ASSERT_TRUE(c->buf_len <= sizeof(bigbuf));
+
+        const unsigned int written = bp_test_fmtn_uintmax(bigbuf, c->buf_len, c->ju); 
+        TEST_ASSERT_TRUE(bp_test_string_equals(c->s, bigbuf));
+        TEST_EXPECT_EQ_UINT(bp_test_string_len(c->s), written);
+    }
+
+    // An n value of 0 should just return 0 with no other expected behavior!
+    TEST_EXPECT_EQ_SIZE(0, bp_test_fmtn_uintmax(bigbuf, 0, 0));
+
+    TEST_SUCCEED();
+}
+
+typedef struct {
+    size_t n;
+    uintmax_t ju;
+    size_t digits;
+    bool zero_padded;
+
+    const char *s;
+} fmtn_hex_case_t;
+
+static const fmtn_hex_case_t FMTN_HEX_CASES[] = {
+    { 1, 0, 8, false, "" },
+    { 1, 0, 8, true, "" },
+
+    { 2, 0, 8, false, "0" },
+    { 2, 0, 8, true, "0" },
+    { 9, 0, 8, true, "00000000" },
+
+    { 4, 0xa1, 2, false, "a1" },
+    { 4, 0xa1, 4, false, "a1" },
+
+    /* NOTE that in this case characters are truncated from the right side of the number! */
+    { 4, 0xa1, 4, true, "00a" },
+    { 4, 0x10a1, 8, false, "10a" },
+
+    { 100, 0x10a1, 3, false, "0a1" },
+    { 100, 0xa1, 3, false, "a1" },
+
+    { 100, 0xa123bcda, 8, false, "a123bcda" },
+    { 100, 0xa123bcda, 10, true, "00a123bcda" },
+
+    { 4, 0x1, 8, true, "000" },
+};
+static const size_t  NUM_FMTN_HEX_CASES = sizeof(FMTN_HEX_CASES) / sizeof(FMTN_HEX_CASES[0]);
+
+static bool test_fmtn_hex(void) {
+    char bigbuf[1024];
+
+    for (size_t i = 0; i < NUM_FMTN_HEX_CASES; i++) {
+        const fmtn_hex_case_t *c = &FMTN_HEX_CASES[i];
+
+        TEST_ASSERT_TRUE(c->n <= sizeof(bigbuf));
+        const unsigned written = bp_test_fmtn_hex(bigbuf, c->n, c->ju, c->digits, c->zero_padded);
+        TEST_ASSERT_TRUE(bp_test_string_equals(c->s, bigbuf));
+        TEST_EXPECT_EQ_UINT(bp_test_string_len(c->s), written);
+    }
+
+    // An n value of 0 should just return 0 with no other expected behavior!
+    TEST_EXPECT_EQ_SIZE(0, bp_test_fmtn_hex(bigbuf, 0, 0, 0, false));
+
+    TEST_SUCCEED();
+}
+
+typedef struct {
+    size_t n;
+    int d;
+
+    const char *s;
+} fmtn_int_case_t;
+static const fmtn_int_case_t FMTN_INT_CASES[] = {
+    { 1, 0, "" },
+    { 1, 1, "" },
+    { 1, -1, "" },
+
+    { 2, 0, "0" },
+    { 2, 1, "1" },
+
+    { 3, -1, "-1" },
+    { 2, -1, "-" },
+
+    { 6, -123, "-123" },
+    { 5, -123, "-123" },
+    { 3, -123, "-1" },
+    { 2, -123, "-" },
+
+    { 10, 2456, "2456" },
+    { 5, 2456, "2456" },
+    { 4, 2456, "245" },
+};
+static const size_t NUM_FMTN_INT_CASES = sizeof(FMTN_INT_CASES) / sizeof(FMTN_INT_CASES[0]);
+
+static bool test_fmtn_int(void) {
+    char bigbuf[1024];
+
+    for (size_t i = 0; i < NUM_FMTN_INT_CASES; i++) {
+        const fmtn_int_case_t *c = &FMTN_INT_CASES[i];
+
+        TEST_ASSERT_TRUE(c->n <= sizeof(bigbuf));
+        const unsigned written =  bp_test_fmtn_int(bigbuf, c->n, c->d);
+        TEST_ASSERT_TRUE(bp_test_string_equals(c->s, bigbuf));
+        TEST_EXPECT_EQ_UINT(bp_test_string_len(c->s), written);
+    }
+
+    // An n value of 0 should just return 0 with no other expected behavior!
+    TEST_EXPECT_EQ_SIZE(0, bp_test_fmtn_int(bigbuf, 0, 0));
+
+    TEST_SUCCEED();
+}
+
+bool suite_misc(void) {
+    enter_suite("Misc Helpers");
+    RUN_TEST(test_string_equals);
+    RUN_TEST(test_string_not_equals);
+    RUN_TEST(test_string_len);
+    RUN_TEST(test_fmtn_uintmax);
+    RUN_TEST(test_fmtn_hex);
+    RUN_TEST(test_fmtn_int);
+    return exit_suite();
+}

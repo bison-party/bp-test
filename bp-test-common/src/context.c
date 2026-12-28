@@ -1,5 +1,6 @@
 
 #include "bp-test-common/context.h"
+#include "bp-test-common/misc.h"
 
 void bp_test_context_init(bp_test_context_t *ctx, bp_test_logger_t *lgr, const bp_test_seq_t *seq) {
     *(bp_test_logger_t **)&(ctx->lgr) = lgr;
@@ -34,34 +35,6 @@ static unsigned int bp_test_context_string_hash(const char *key) {
     return hash;
 }
 
-/**
- * @brief Compare two strings for equality.
- *
- * @param key0  One key. Always Non-NULL.
- * @param key1  Another key. Always Non-NULL.
- *
- * @return `true` if and only if the characters of `key0` and `key1` are equal.
- */
-static bool bp_test_context_string_equals(const char *key0, const char *key1) {
-    if (key0 == key1) {
-        return true;
-    }
-
-    const char *iter0 = key0;
-    const char *iter1 = key1;
-
-    while (*iter0 == *iter1) {
-        if (*iter0 == '\0') {
-            return true;
-        }
-
-        iter0++;
-        iter1++;
-    }
-
-    return false;
-}
-
 /*
  * The test context map will follow a simple linear probing scheme.
  * There will be no tombstones, removing will backwards shift.
@@ -88,7 +61,7 @@ static ssize_t bp_test_context_find(bp_test_context_t *ctx, const char *key) {
     for (ssize_t i = key_ind; i < BP_TEST_COMMON_CTX_MAP_CAP; i++) {
         const char *slot_key = ctx->map[i].key;
 
-        if (!slot_key || bp_test_context_string_equals(key, slot_key)) {
+        if (!slot_key || bp_test_string_equals(key, slot_key)) {
             return i;
         }
     }
@@ -96,7 +69,7 @@ static ssize_t bp_test_context_find(bp_test_context_t *ctx, const char *key) {
     for (ssize_t i = 0; i < key_ind; i++) {
         const char *slot_key = ctx->map[i].key;
 
-        if (!slot_key || bp_test_context_string_equals(key, slot_key)) {
+        if (!slot_key || bp_test_string_equals(key, slot_key)) {
             return i;
         }
     }

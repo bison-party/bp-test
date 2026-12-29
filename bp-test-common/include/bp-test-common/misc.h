@@ -30,7 +30,7 @@ size_t bp_test_string_len(const char *s);
  *
  * @param buf   The buffer to write the resulting string to. Always Non-NULL.
  * @param n     The size of the buffer. 
- * @param zu    The uintmax_t to convert.
+ * @param ju    The uintmax_t to convert.
  *
  * @return  The number of characters written to `buf` excluding the
  *          NULL terminator (which is written!). If the buffer is
@@ -128,27 +128,26 @@ unsigned int bp_test_fmtn_str(char *buf, size_t n, const char *s);
  *          and returns 0.
  * 
  * At this time, only the following format specifiers are supported.
- *  `%u`  - An `unsigned int`.
- *  `%d`  - An `int`.
- *  `%zx` - A `size_t` in hex.
- *  `%x`  - An `unsigned int` in hex.
- *  `%p`  - A `void *` in hex. 
- *  `%s`  - A null terminated `const char *` to be copied into the generated string.
- *  `%%`  - The literal `'%'` character is copied into the generated string.
+ * - `%%u`  - An `unsigned int`.
+ * - `%%d`  - An `int`.
+ * - `%%zx` - A `size_t` in hex.
+ * - `%%x`  - An `unsigned int` in hex.
+ * - `%%p`  - A `void *` in hex. 
+ * - `%%s`  - A null terminated `const char *` to be copied into the generated string.
+ * - `%%`  - The literal `'%%'` character is copied into the generated string.
  *
  * @warning If an invalid format specifier is given, undefined behavior!
  *
- * Hex properties `%zx`, `%x`, and `%p` all use lowercase hex characters AND omit the `0x` prefix.
+ * Hex specifiers `%%zx`, `%%x`, and `%%p` all use lowercase hex characters AND omit the `0x` prefix.
  * These format strings also accept zero-pad and width parameters: `%(0?[1-9][0-9]*)?(zx|x|p)`
  *
  * The `[1-9][0-9]*` specifies the width of the generated hex number. No matter the value, the
- * generated hex string will always be width characters.
+ * generated hex string will always be width characters. When the given value requires less
+ * characters than width, leading spaces are appended. When the given value requires more
+ * characters than width, most significant hex digits are truncated!
  *
- * The `0?` argument enables 0-padding when given. This means, if a width is specified, and
- * the full value requires less digits than the width, left over spaces are filled with leading 0's.
- *
- * If `0?` is not specified, but width is AND the value's hex string is shorter than width, 
- * then left over spaces are filled with leading `' '`'s
+ * The `0?` argument enables 0-padding when given. If width is specified and padding is needed,
+ * then leading zeroes are used instead of spaces.
  *
  * When width is not given (and thus zero-pad is also not given), the resulting string is 
  * just the given value in hex with no padding or truncation.
@@ -158,8 +157,16 @@ unsigned int bp_test_fmtn_str(char *buf, size_t n, const char *s);
  * ```
  * "%x", 0x1        => "1"
  * "%2x", 0x1       => " 1"
+ *
+ * // In this example, the most significant digit is trucated leaving behind just "01".
+ * // While the resulting string now starts with a "0", this is slightly different than a
+ * // "leading zero" as this digit truly lives between 2 non-zero digits.
+ * "%2x", 0x101     => "01"
+ *
+ * // True "leading zeros" are always left out, unless the 0? parameter is included in the specifer
+ * // as seen in this example!
  * "%02x", 0x1      => "01"
- * "%0x", 0x1 (Invlaid!)
+ * "%0x", 0x1 // Invalid!
  * ```
  */
 unsigned int bp_test_vfmtn(char *buf, size_t n, const char *fmt, va_list vargs);

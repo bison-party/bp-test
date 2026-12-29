@@ -72,7 +72,7 @@ unsigned int bp_test_fmtn_uintmax(char *buf, size_t n, uintmax_t ju) {
 }
 
 unsigned int bp_test_fmtn_hex(char *buf, size_t n, uintmax_t ju,
-        size_t digits, bool zero_padded) {
+        size_t digits, char pad_char) {
     if (n == 0) {
         return 0;
     }
@@ -96,10 +96,10 @@ unsigned int bp_test_fmtn_hex(char *buf, size_t n, uintmax_t ju,
 
     size_t written = 0;
 
-    if (zero_padded) {
+    if (pad_char != '\0') {
         const size_t leading_zeroes = digits - 1 - digit_index;
         while (written < n - 1 && written < leading_zeroes) {
-            buf[written++] = '0';
+            buf[written++] = pad_char;
         }
     }
     

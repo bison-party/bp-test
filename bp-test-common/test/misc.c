@@ -115,33 +115,35 @@ typedef struct {
     size_t n;
     uintmax_t ju;
     size_t digits;
-    bool zero_padded;
+    char pad_char;
 
     const char *s;
 } fmtn_hex_case_t;
 
 static const fmtn_hex_case_t FMTN_HEX_CASES[] = {
-    { 1, 0, 8, false, "" },
-    { 1, 0, 8, true, "" },
+    { 1, 0, 8, '\0', "" },
+    { 1, 0, 8, '0', "" },
 
-    { 2, 0, 8, false, "0" },
-    { 2, 0, 8, true, "0" },
-    { 9, 0, 8, true, "00000000" },
+    { 2, 0, 8, '\0', "0" },
+    { 2, 0, 8, '0', "0" },
+    { 9, 0, 8, '0', "00000000" },
 
-    { 4, 0xa1, 2, false, "a1" },
-    { 4, 0xa1, 4, false, "a1" },
+    { 4, 0xa1, 2, '\0', "a1" },
+    { 4, 0xa1, 4, '\0', "a1" },
 
     /* NOTE that in this case characters are truncated from the right side of the number! */
-    { 4, 0xa1, 4, true, "00a" },
-    { 4, 0x10a1, 8, false, "10a" },
+    { 4, 0xa1, 4, '0', "00a" },
+    { 4, 0x10a1, 8, '\0', "10a" },
 
-    { 100, 0x10a1, 3, false, "0a1" },
-    { 100, 0xa1, 3, false, "a1" },
+    { 100, 0x10a1, 3, '\0', "0a1" },
+    { 100, 0xa1, 3, '\0', "a1" },
 
-    { 100, 0xa123bcda, 8, false, "a123bcda" },
-    { 100, 0xa123bcda, 10, true, "00a123bcda" },
+    { 100, 0xa123bcda, 8, '\0', "a123bcda" },
+    { 100, 0xa123bcda, 10, '0', "00a123bcda" },
 
-    { 4, 0x1, 8, true, "000" },
+    { 4, 0x1, 8, '0', "000" },
+
+    { 4, 0x1, 3, ' ', "  1" },
 };
 static const size_t  NUM_FMTN_HEX_CASES = sizeof(FMTN_HEX_CASES) / sizeof(FMTN_HEX_CASES[0]);
 
@@ -152,7 +154,7 @@ static bool test_fmtn_hex(void) {
         const fmtn_hex_case_t *c = &FMTN_HEX_CASES[i];
 
         TEST_ASSERT_TRUE(c->n <= sizeof(bigbuf));
-        const unsigned written = bp_test_fmtn_hex(bigbuf, c->n, c->ju, c->digits, c->zero_padded);
+        const unsigned written = bp_test_fmtn_hex(bigbuf, c->n, c->ju, c->digits, c->pad_char);
         TEST_ASSERT_TRUE(bp_test_string_equals(c->s, bigbuf));
         TEST_EXPECT_EQ_UINT(bp_test_string_len(c->s), written);
     }

@@ -39,13 +39,13 @@ size_t bp_test_string_len(const char *s);
  *          Note if `n` is 0, this function does ABSOLUTELY NOTHING,
  *          and returns 0.
  */
-unsigned int bp_test_fmtn_uintmax(char *buf, size_t n, uintmax_t ju);
+size_t bp_test_fmtn_uintmax(char *buf, size_t n, uintmax_t ju);
 
-static inline unsigned int bp_test_fmtn_uint(char *buf, size_t n, unsigned int u) {
+static inline size_t bp_test_fmtn_uint(char *buf, size_t n, unsigned int u) {
     return bp_test_fmtn_uintmax(buf, n, (uintmax_t)u); 
 }
 
-static inline unsigned int bp_test_fmtn_size(char *buf, size_t n, size_t zu) {
+static inline size_t bp_test_fmtn_size(char *buf, size_t n, size_t zu) {
     return bp_test_fmtn_uintmax(buf, n, (uintmax_t)zu);
 }
 
@@ -77,7 +77,7 @@ static inline unsigned int bp_test_fmtn_size(char *buf, size_t n, size_t zu) {
  *          Note if `n` is 0, this function does ABSOLUTELY NOTHING,
  *          and returns 0.
  */
-unsigned int bp_test_fmtn_hex(char *buf, size_t n, uintmax_t ju,
+size_t bp_test_fmtn_hex(char *buf, size_t n, uintmax_t ju,
         size_t digits, char pad_char);
 
 /**
@@ -94,7 +94,7 @@ unsigned int bp_test_fmtn_hex(char *buf, size_t n, uintmax_t ju,
  *          Note if `n` is 0, this function does ABSOLUTELY NOTHING,
  *          and returns 0.
  */
-unsigned int bp_test_fmtn_int(char *buf, size_t n, int d);
+size_t bp_test_fmtn_int(char *buf, size_t n, int d);
 
 /**
  * @brief Copy a string into a buffer of length `n`.
@@ -110,7 +110,7 @@ unsigned int bp_test_fmtn_int(char *buf, size_t n, int d);
  *          Note if `n` is 0, this function does ABSOLUTELY NOTHING,
  *          and returns 0.
  */
-unsigned int bp_test_fmtn_str(char *buf, size_t n, const char *s);
+size_t bp_test_fmtn_str(char *buf, size_t n, const char *s);
 
 /**
  * @brief Generate a formatted string into a buffer of known length!
@@ -139,7 +139,7 @@ unsigned int bp_test_fmtn_str(char *buf, size_t n, const char *s);
  * @warning If an invalid format specifier is given, undefined behavior!
  *
  * Hex specifiers `%%zx`, `%%x`, and `%%p` all use lowercase hex characters AND omit the `0x` prefix.
- * These format strings also accept zero-pad and width parameters: `%(0?[1-9][0-9]*)?(zx|x|p)`
+ * These format specifiers also accept zero-pad and width parameters: `%(0?[1-9][0-9]*)?(zx|x|p)`
  *
  * The `[1-9][0-9]*` specifies the width of the generated hex number. No matter the value, the
  * generated hex string will always be width characters. When the given value requires less
@@ -169,6 +169,6 @@ unsigned int bp_test_fmtn_str(char *buf, size_t n, const char *s);
  * "%0x", 0x1 // Invalid!
  * ```
  */
-unsigned int bp_test_vfmtn(char *buf, size_t n, const char *fmt, va_list vargs);
+size_t bp_test_vfmtn(char *buf, size_t n, const char *fmt, va_list vargs);
 
 #endif

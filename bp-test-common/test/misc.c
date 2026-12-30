@@ -100,9 +100,9 @@ static bool test_fmtn_uintmax(void) {
 
         TEST_ASSERT_TRUE(c->buf_len <= sizeof(bigbuf));
 
-        const unsigned int written = bp_test_fmtn_uintmax(bigbuf, c->buf_len, c->ju); 
+        const size_t written = bp_test_fmtn_uintmax(bigbuf, c->buf_len, c->ju); 
         TEST_ASSERT_TRUE(bp_test_string_equals(c->s, bigbuf));
-        TEST_EXPECT_EQ_UINT(bp_test_string_len(c->s), written);
+        TEST_EXPECT_EQ_SIZE(bp_test_string_len(c->s), written);
     }
 
     // An n value of 0 should just return 0 with no other expected behavior!
@@ -156,7 +156,7 @@ static bool test_fmtn_hex(void) {
         TEST_ASSERT_TRUE(c->n <= sizeof(bigbuf));
         const unsigned written = bp_test_fmtn_hex(bigbuf, c->n, c->ju, c->digits, c->pad_char);
         TEST_ASSERT_TRUE(bp_test_string_equals(c->s, bigbuf));
-        TEST_EXPECT_EQ_UINT(bp_test_string_len(c->s), written);
+        TEST_EXPECT_EQ_SIZE(bp_test_string_len(c->s), written);
     }
 
     // An n value of 0 should just return 0 with no other expected behavior!
@@ -202,7 +202,7 @@ static bool test_fmtn_int(void) {
         TEST_ASSERT_TRUE(c->n <= sizeof(bigbuf));
         const unsigned written =  bp_test_fmtn_int(bigbuf, c->n, c->d);
         TEST_ASSERT_TRUE(bp_test_string_equals(c->s, bigbuf));
-        TEST_EXPECT_EQ_UINT(bp_test_string_len(c->s), written);
+        TEST_EXPECT_EQ_SIZE(bp_test_string_len(c->s), written);
     }
 
     // An n value of 0 should just return 0 with no other expected behavior!
@@ -240,7 +240,7 @@ static bool test_fmtn_str(void) {
         TEST_ASSERT_TRUE(c->n <= sizeof(bigbuf));
         const unsigned written =  bp_test_fmtn_str(bigbuf, c->n, c->s);
         TEST_ASSERT_TRUE(bp_test_string_equals(c->exp, bigbuf));
-        TEST_EXPECT_EQ_UINT(bp_test_string_len(c->exp), written);
+        TEST_EXPECT_EQ_SIZE(bp_test_string_len(c->exp), written);
     }
 
     // An n value of 0 should just return 0 with no other expected behavior!

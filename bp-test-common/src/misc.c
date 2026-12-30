@@ -30,7 +30,7 @@ size_t bp_test_string_len(const char *s) {
     return (size_t)((uintptr_t)iter - (uintptr_t)s);
 }
 
-unsigned int bp_test_fmtn_uintmax(char *buf, size_t n, uintmax_t ju) {
+size_t bp_test_fmtn_uintmax(char *buf, size_t n, uintmax_t ju) {
     if (n == 0) {
         return 0;
     }
@@ -71,7 +71,7 @@ unsigned int bp_test_fmtn_uintmax(char *buf, size_t n, uintmax_t ju) {
     return digits_to_write;
 }
 
-unsigned int bp_test_fmtn_hex(char *buf, size_t n, uintmax_t ju,
+size_t bp_test_fmtn_hex(char *buf, size_t n, uintmax_t ju,
         size_t digits, char pad_char) {
     if (n == 0) {
         return 0;
@@ -119,7 +119,7 @@ unsigned int bp_test_fmtn_hex(char *buf, size_t n, uintmax_t ju,
     return written;
 }
 
-unsigned int bp_test_fmtn_int(char *buf, size_t n, int d) {
+size_t bp_test_fmtn_int(char *buf, size_t n, int d) {
     if (n == 0) {
         return 0;
     }
@@ -158,7 +158,7 @@ unsigned int bp_test_fmtn_int(char *buf, size_t n, int d) {
     return bp_test_fmtn_uint(buf + 1, n - 1, u) + 1;
 }
 
-unsigned int bp_test_fmtn_str(char *buf, size_t n, const char *s) {
+size_t bp_test_fmtn_str(char *buf, size_t n, const char *s) {
     if (n == 0) {
         return 0;
     }
@@ -171,4 +171,12 @@ unsigned int bp_test_fmtn_str(char *buf, size_t n, const char *s) {
     buf[written] = '\0';
 
     return written;
+}
+
+size_t bp_test_vfmtn(char *buf, size_t n, const char *fmt, va_list vargs) {
+    (void)buf;
+    (void)n;
+    (void)fmt;
+    (void)vargs;
+    return 0;
 }

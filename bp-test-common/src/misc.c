@@ -244,6 +244,14 @@ static size_t bp_test_vfmtn_specifier(char *buf, size_t n, const char **fmt_iter
             (*fmt_iter)++;
             lah = **fmt_iter;
         }
+
+        // When a width is specified, padding will always be applied!
+        if (pad_character == '\0') {
+            pad_character = ' ';
+        }
+    } else {
+        // When no width is given, padding character is always ignored!
+        pad_character = '\0';
     }
 
     switch (lah) {
@@ -296,6 +304,17 @@ size_t bp_test_vfmtn(char *buf, size_t n, const char *fmt, va_list vargs) {
     }
 
     buf[written] = '\0';
+
+    return written;
+}
+
+size_t bp_test_fmtn(char *buf, size_t n, const char *fmt, ...) {
+    va_list vargs;
+    size_t written;
+
+    va_start(vargs, fmt);
+    written = bp_test_vfmtn(buf, n, fmt, vargs);
+    va_end(vargs);
 
     return written;
 }

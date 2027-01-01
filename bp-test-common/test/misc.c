@@ -249,6 +249,35 @@ static bool test_fmtn_str(void) {
     TEST_SUCCEED();
 }
 
+#define TRY_FMTN(expected, buf, n, fmt,...) \
+    do { \
+        size_t __written = bp_test_fmtn(buf, n, fmt, ##__VA_ARGS__); \
+        TEST_LOG("%s\n", buf); \
+        TEST_ASSERT_TRUE(bp_test_string_equals(expected, buf)); \
+        TEST_EXPECT_EQ_SIZE(bp_test_string_len(expected), __written); \
+    } while (0)
+
+static bool test_vfmtn(void) {
+    char bigbuf[1024];
+
+    TRY_FMTN("hello", bigbuf, 100, "hello");
+
+    TRY_FMTN("100", bigbuf, 100, "%u", 100);
+    TRY_FMTN(" 10", bigbuf, 4, " %u ", 100);
+    TRY_FMTN("-10 15:", bigbuf, 8, "%d %u:cutoff", -10, 15);
+
+    // Some hex cases:
+    TRY_FMTN("%zx = 0x1a", bigbuf, 100, "%%zx = 0x%zx", 0x1A);
+    TRY_FMTN("000000000000aaa", bigbuf, 16, "%016x", 0xaaaa);
+    TRY_FMTN("Pointer = 0x    abcd", bigbuf, 100, "%s = 0x%8p", "Pointer", 0xabcd);
+    TRY_FMTN("cdef", bigbuf, 8, "%4x", 0xabcdef);
+    TRY_FMTN("cde", bigbuf, 4, "%4x", 0xabcdef);
+    TRY_FMTN("0x1010 = 0x001010", bigbuf, 100, "0x%0x = 0x%06zx", 0x1010, 0x1010);
+    TRY_FMTN("%123", bigbuf, 5, "%%%0x%01zx%u%zx", 0x1, 0x2, 3, 0x10);
+    TRY_FMTN("a abayeabc abcd", bigbuf, 100, "%p %p%s%p %p", 0xa, 0xab, "aye", 0xabc, 0xabcd);
+
+    TEST_SUCCEED();
+}
 
 bool suite_misc(void) {
     enter_suite("Misc Helpers");
@@ -259,5 +288,6 @@ bool suite_misc(void) {
     RUN_TEST(test_fmtn_hex);
     RUN_TEST(test_fmtn_int);
     RUN_TEST(test_fmtn_str);
+    RUN_TEST(test_vfmtn);
     return exit_suite();
 }

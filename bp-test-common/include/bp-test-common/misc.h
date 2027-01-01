@@ -147,7 +147,7 @@ size_t bp_test_fmtn_str(char *buf, size_t n, const char *s);
  * characters than width, most significant hex digits are truncated!
  *
  * The `0?` argument enables 0-padding when given. If width is specified and padding is needed,
- * then leading zeroes are used instead of spaces.
+ * then leading zeroes are used instead of spaces. This does nothing when width is not specified!
  *
  * When width is not given (and thus zero-pad is also not given), the resulting string is 
  * just the given value in hex with no padding or truncation.
@@ -170,5 +170,10 @@ size_t bp_test_fmtn_str(char *buf, size_t n, const char *s);
  * ```
  */
 size_t bp_test_vfmtn(char *buf, size_t n, const char *fmt, va_list vargs);
+
+/**
+ * @see bp_test_vfmtn
+ */
+size_t bp_test_fmtn(char *buf, size_t n, const char *fmt, ...);
 
 #endif

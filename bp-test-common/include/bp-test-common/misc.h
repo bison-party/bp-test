@@ -42,6 +42,7 @@ struct type_base##_dptr_t { \
 }; \
 static inline void type_base##_destroy(type_base##_dptr_t *dptr) { \
     dptr->destroy(dptr->ptr); \
+    *dptr = (type_base##_dptr_t) { 0 }; \
 } \
 static inline void type_base##_noop_destroy(type_base##_t *ptr) { \
     (void)ptr; \

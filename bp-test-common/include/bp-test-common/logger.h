@@ -77,6 +77,8 @@ struct bp_test_logger_impl_t {
 /**
  * @brief Initialize a test logger.
  *
+ * Note that the base `bp_test_logger_t` type has no deinitializer.
+ *
  * @param lgr   The logger to initialize. Always Non-NULL.
  * @param impl  The implementation. Always Non-NULL.
  */
@@ -85,17 +87,12 @@ void bp_test_logger_init(bp_test_logger_t *lgr, const bp_test_logger_impl_t *imp
 /**
  * @brief Test logger static initializer.
  *
+ * Note that the base `bp_test_logger_t` type has no deinitializer.
+ *
  * @param i     The implementation to use. Always Non-NULL.
  */
 #define bp_test_logger_init_static(i) \
     (bp_test_logger_t) { .impl = i }
-
-/**
- * @brief Deinitialize a test logger.
- *
- * @param lgr   The logger to deinitialize. Always Non-NULL.
- */
-void bp_test_logger_deinit(bp_test_logger_t *lgr);
 
 /**
  * @brief Callback which is executed right before a test sequence is entered.
@@ -224,7 +221,7 @@ void bp_test_counting_logger_init(bp_test_counting_logger_t *clgr, bp_test_logge
 /**
  * @brief Deinitialize a counting logger.
  *
- * @param clgr          The counting logger to deinitialize. Always Non-NULL.
+ * @param clgr      The counting logger to deinitialize. Always Non-NULL.
  */
 void bp_test_counting_logger_deinit(bp_test_counting_logger_t *clgr);
 

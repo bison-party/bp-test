@@ -6,10 +6,6 @@ void bp_test_logger_init(bp_test_logger_t *lgr, const bp_test_logger_impl_t *imp
     *(const bp_test_logger_impl_t **)&(lgr->impl) = impl; 
 }
 
-void bp_test_logger_deinit(bp_test_logger_t *lgr) {
-    *(const bp_test_logger_impl_t **)&(lgr->impl) = NULL; 
-}
-
 static const bp_test_logger_impl_t BP_TEST_NOOP_LOGGER_IMPL = { 0 };
 bp_test_logger_t BP_TEST_NOOP_LOGGER = bp_test_logger_init_static(&BP_TEST_NOOP_LOGGER_IMPL);
 const bp_test_logger_dptr_t BP_TEST_NOOP_LOGGER_DPTR = {
@@ -48,7 +44,6 @@ void bp_test_counting_logger_init(bp_test_counting_logger_t *clgr, bp_test_logge
 
 void bp_test_counting_logger_deinit(bp_test_counting_logger_t *clgr) {
     bp_test_logger_destroy(&(clgr->wrapped_lgr));
-    bp_test_logger_deinit(&(clgr->lgr));
 }
 
 static void bp_tcl_on_enter_seq(bp_test_logger_t *lgr, const bp_test_seq_t *seq) {

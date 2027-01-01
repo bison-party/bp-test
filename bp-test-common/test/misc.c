@@ -100,9 +100,9 @@ static bool test_fmtn_uintmax(void) {
 
         TEST_ASSERT_TRUE(c->buf_len <= sizeof(bigbuf));
 
-        const unsigned int written = bp_test_fmtn_uintmax(bigbuf, c->buf_len, c->ju); 
+        const size_t written = bp_test_fmtn_uintmax(bigbuf, c->buf_len, c->ju); 
         TEST_ASSERT_TRUE(bp_test_string_equals(c->s, bigbuf));
-        TEST_EXPECT_EQ_UINT(bp_test_string_len(c->s), written);
+        TEST_EXPECT_EQ_SIZE(bp_test_string_len(c->s), written);
     }
 
     // An n value of 0 should just return 0 with no other expected behavior!
@@ -115,33 +115,35 @@ typedef struct {
     size_t n;
     uintmax_t ju;
     size_t digits;
-    bool zero_padded;
+    char pad_char;
 
     const char *s;
 } fmtn_hex_case_t;
 
 static const fmtn_hex_case_t FMTN_HEX_CASES[] = {
-    { 1, 0, 8, false, "" },
-    { 1, 0, 8, true, "" },
+    { 1, 0, 8, '\0', "" },
+    { 1, 0, 8, '0', "" },
 
-    { 2, 0, 8, false, "0" },
-    { 2, 0, 8, true, "0" },
-    { 9, 0, 8, true, "00000000" },
+    { 2, 0, 8, '\0', "0" },
+    { 2, 0, 8, '0', "0" },
+    { 9, 0, 8, '0', "00000000" },
 
-    { 4, 0xa1, 2, false, "a1" },
-    { 4, 0xa1, 4, false, "a1" },
+    { 4, 0xa1, 2, '\0', "a1" },
+    { 4, 0xa1, 4, '\0', "a1" },
 
     /* NOTE that in this case characters are truncated from the right side of the number! */
-    { 4, 0xa1, 4, true, "00a" },
-    { 4, 0x10a1, 8, false, "10a" },
+    { 4, 0xa1, 4, '0', "00a" },
+    { 4, 0x10a1, 8, '\0', "10a" },
 
-    { 100, 0x10a1, 3, false, "0a1" },
-    { 100, 0xa1, 3, false, "a1" },
+    { 100, 0x10a1, 3, '\0', "0a1" },
+    { 100, 0xa1, 3, '\0', "a1" },
 
-    { 100, 0xa123bcda, 8, false, "a123bcda" },
-    { 100, 0xa123bcda, 10, true, "00a123bcda" },
+    { 100, 0xa123bcda, 8, '\0', "a123bcda" },
+    { 100, 0xa123bcda, 10, '0', "00a123bcda" },
 
-    { 4, 0x1, 8, true, "000" },
+    { 4, 0x1, 8, '0', "000" },
+
+    { 4, 0x1, 3, ' ', "  1" },
 };
 static const size_t  NUM_FMTN_HEX_CASES = sizeof(FMTN_HEX_CASES) / sizeof(FMTN_HEX_CASES[0]);
 
@@ -152,9 +154,9 @@ static bool test_fmtn_hex(void) {
         const fmtn_hex_case_t *c = &FMTN_HEX_CASES[i];
 
         TEST_ASSERT_TRUE(c->n <= sizeof(bigbuf));
-        const unsigned written = bp_test_fmtn_hex(bigbuf, c->n, c->ju, c->digits, c->zero_padded);
+        const unsigned written = bp_test_fmtn_hex(bigbuf, c->n, c->ju, c->digits, c->pad_char);
         TEST_ASSERT_TRUE(bp_test_string_equals(c->s, bigbuf));
-        TEST_EXPECT_EQ_UINT(bp_test_string_len(c->s), written);
+        TEST_EXPECT_EQ_SIZE(bp_test_string_len(c->s), written);
     }
 
     // An n value of 0 should just return 0 with no other expected behavior!
@@ -200,11 +202,88 @@ static bool test_fmtn_int(void) {
         TEST_ASSERT_TRUE(c->n <= sizeof(bigbuf));
         const unsigned written =  bp_test_fmtn_int(bigbuf, c->n, c->d);
         TEST_ASSERT_TRUE(bp_test_string_equals(c->s, bigbuf));
-        TEST_EXPECT_EQ_UINT(bp_test_string_len(c->s), written);
+        TEST_EXPECT_EQ_SIZE(bp_test_string_len(c->s), written);
     }
 
     // An n value of 0 should just return 0 with no other expected behavior!
     TEST_EXPECT_EQ_SIZE(0, bp_test_fmtn_int(bigbuf, 0, 0));
+
+    TEST_SUCCEED();
+}
+
+typedef struct {
+    size_t n;
+    const char *s;
+
+    const char *exp;
+} fmtn_str_case_t;
+
+static const fmtn_str_case_t FMTN_STR_CASES[] = {
+    { 1, "s", "" },
+    { 2, "s", "s" },
+    { 3, "s", "s" },
+
+    { 3, "", "" },
+
+    { 3, "abc", "ab" },
+    { 10, "abc", "abc" },
+    { 4, "abc", "abc" },
+};
+static const size_t NUM_FMTN_STR_CASES = sizeof(FMTN_STR_CASES) / sizeof(FMTN_STR_CASES[0]);
+
+static bool test_fmtn_str(void) {
+    char bigbuf[1024];
+
+    for (size_t i = 0; i < NUM_FMTN_STR_CASES; i++) {
+        const fmtn_str_case_t *c = &FMTN_STR_CASES[i];
+
+        TEST_ASSERT_TRUE(c->n <= sizeof(bigbuf));
+        const unsigned written =  bp_test_fmtn_str(bigbuf, c->n, c->s);
+        TEST_ASSERT_TRUE(bp_test_string_equals(c->exp, bigbuf));
+        TEST_EXPECT_EQ_SIZE(bp_test_string_len(c->exp), written);
+    }
+
+    // An n value of 0 should just return 0 with no other expected behavior!
+    TEST_EXPECT_EQ_SIZE(0, bp_test_fmtn_str(bigbuf, 0, "dummy"));
+
+    TEST_SUCCEED();
+}
+
+#define TRY_FMTN(expected, buf, n, fmt,...) \
+    do { \
+        size_t __written = bp_test_fmtn(buf, n, fmt, ##__VA_ARGS__); \
+        TEST_LOG("%s\n", buf); \
+        TEST_ASSERT_TRUE(bp_test_string_equals(expected, buf)); \
+        TEST_EXPECT_EQ_SIZE(bp_test_string_len(expected), __written); \
+    } while (0)
+
+static bool test_vfmtn(void) {
+    char bigbuf[1024];
+
+    TRY_FMTN("hello", bigbuf, 100, "hello");
+
+    TRY_FMTN("100", bigbuf, 100, "%u", 100);
+    TRY_FMTN(" 10", bigbuf, 4, " %u ", 100);
+    TRY_FMTN("-10 15:", bigbuf, 8, "%d %u:cutoff", -10, 15);
+
+    // Some hex cases:
+    TRY_FMTN("%zx = 0x1a", bigbuf, 100, "%%zx = 0x%zx", 0x1A);
+    TRY_FMTN("000000000000aaa", bigbuf, 16, "%016x", 0xaaaa);
+    TRY_FMTN("Pointer = 0x    abcd", bigbuf, 100, "%s = 0x%8p", "Pointer", 0xabcd);
+    TRY_FMTN("cdef", bigbuf, 8, "%4x", 0xabcdef);
+    TRY_FMTN("cde", bigbuf, 4, "%4x", 0xabcdef);
+    TRY_FMTN("0x1010 = 0x001010", bigbuf, 100, "0x%0x = 0x%06zx", 0x1010, 0x1010);
+    TRY_FMTN("%123", bigbuf, 5, "%%%0x%01zx%u%zx", 0x1, 0x2, 3, 0x10);
+    TRY_FMTN("a abayeabc abcd", bigbuf, 100, "%p %p%s%p %p", 0xa, 0xab, "aye", 0xabc, 0xabcd);
+
+    // some edge cases.
+    TRY_FMTN("", bigbuf, 1, " %s", "hello"); 
+    TRY_FMTN("", bigbuf, 1, "%s", "hello"); 
+    TRY_FMTN("", bigbuf, 1, ""); 
+    TRY_FMTN("", bigbuf, 1, " "); 
+    TRY_FMTN("%", bigbuf, 2, "%%%%"); 
+
+    TEST_EXPECT_EQ_SIZE(0, bp_test_fmtn(bigbuf, 0, ""));
 
     TEST_SUCCEED();
 }
@@ -217,5 +296,7 @@ bool suite_misc(void) {
     RUN_TEST(test_fmtn_uintmax);
     RUN_TEST(test_fmtn_hex);
     RUN_TEST(test_fmtn_int);
+    RUN_TEST(test_fmtn_str);
+    RUN_TEST(test_vfmtn);
     return exit_suite();
 }

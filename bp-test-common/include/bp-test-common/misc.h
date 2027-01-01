@@ -7,6 +7,16 @@
 #include <inttypes.h>
 
 /**
+ * @brief Get the parent container of a field.
+ *
+ * @param ptr           A pointer to a field within a struct.
+ * @param parent_type   The type of the parent struct.
+ * @param field_name    The name of the field pointed to by ptr withing the parent struct.
+ */
+#define bp_test_container_of(ptr, parent_type, field_name) \
+    (parent_type *)((uintptr_t)(ptr) - offsetof(parent_type, field_name))
+
+/**
  * @brief Compare two strings for equality.
  *
  * @param s0  One key. Always Non-NULL.

@@ -6,10 +6,6 @@
 
 #include <stdio.h>
 
-int bp_test_vsnprintf(char *buf, size_t n, const char *fmt, va_list vargs) {
-    return vsnprintf(buf, n, fmt, vargs);
-}
-
 #define TRY_SUITE(suite) \
     do { \
         if (!suite()) { \

@@ -1,13 +1,12 @@
 #include "bp-test-common/cookie.h"
-
-#include "bp-test-common/deps.h"
+#include "bp-test-common/misc.h"
 
 static size_t default_cookie_to_str(const void *cookie, size_t n, char *buf) {
     if (n == 0) {
         return 0;
     }
 
-    int vsp_rv = bp_test_snprintf(buf, n, "%p", cookie);
+    int vsp_rv = bp_test_fmtn(buf, n, "%p", cookie);
 
     if (vsp_rv < 0) {
         buf[0] = '\0';

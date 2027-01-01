@@ -21,7 +21,7 @@ endif
 GIT_TOP := $(shell git rev-parse --show-toplevel)
 BP_BUILD := $(GIT_TOP)/deps/bp-build
 
-C_SRC_NAMES := misc context cookie deps exec logger seq
+C_SRC_NAMES := misc context cookie exec logger seq
 
 C_TEST_SRC_NAMES := test misc seq context exec
 
@@ -29,7 +29,7 @@ ifdef BP_TEST_COMMON_WITH_LIBC_MAIN
 C_TEST_SRC_NAMES += main
 endif
 
-CFLAGS := -Wall -Wextra -Wpedantic -Werror
+CFLAGS := -Wall -Wextra -Werror -std=c11
 
 include $(BP_BUILD)/colors.mk
 include $(BP_BUILD)/make-c/module.mk

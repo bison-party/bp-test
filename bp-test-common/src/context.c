@@ -2,6 +2,18 @@
 #include "bp-test-common/context.h"
 #include "bp-test-common/misc.h"
 
+#if BP_TEST_COMMON_CTX_MAP_CAP == 0
+#error "BP Test Common Context Map must have non-zero size!"
+#endif
+
+/*
+ * Will likely have other problems if this is the case, but whatever.
+ */
+#if BP_TEST_COMMON_CTX_MAP_CAP > (SIZE_MAX / 2)
+#error "BP Test Common Context Map capacity too large."
+#endif
+
+
 void bp_test_context_init(bp_test_context_t *ctx, bp_test_logger_t *lgr, const bp_test_seq_t *seq) {
     *(bp_test_logger_t **)&(ctx->lgr) = lgr;
 
@@ -11,7 +23,7 @@ void bp_test_context_init(bp_test_context_t *ctx, bp_test_logger_t *lgr, const b
         .step_index = 0
     };
 
-    for (ssize_t i = 0; i < BP_TEST_COMMON_CTX_MAP_CAP; i++) {
+    for (size_t i = 0; i < BP_TEST_COMMON_CTX_MAP_CAP; i++) {
         ctx->map[i].key = NULL;
         ctx->map[i].value = NULL;
     }
@@ -50,15 +62,15 @@ static unsigned int bp_test_context_string_hash(const char *key) {
  * the index of the first empty slot in `key`'s linear chain is returned. If the map is full or 
  * `key` is `NULL`, `BP_TEST_COMMON_CTX_MAP_CAP` is returned.
  */
-static ssize_t bp_test_context_find(bp_test_context_t *ctx, const char *key) {
+static size_t bp_test_context_find(bp_test_context_t *ctx, const char *key) {
     if (!key) {
         return BP_TEST_COMMON_CTX_MAP_CAP;
     }
 
     unsigned int key_hash = bp_test_context_string_hash(key);
-    ssize_t key_ind = key_hash % BP_TEST_COMMON_CTX_MAP_CAP;
+    size_t key_ind = key_hash % BP_TEST_COMMON_CTX_MAP_CAP;
 
-    for (ssize_t i = key_ind; i < BP_TEST_COMMON_CTX_MAP_CAP; i++) {
+    for (size_t i = key_ind; i < BP_TEST_COMMON_CTX_MAP_CAP; i++) {
         const char *slot_key = ctx->map[i].key;
 
         if (!slot_key || bp_test_string_equals(key, slot_key)) {
@@ -66,7 +78,7 @@ static ssize_t bp_test_context_find(bp_test_context_t *ctx, const char *key) {
         }
     }
 
-    for (ssize_t i = 0; i < key_ind; i++) {
+    for (size_t i = 0; i < key_ind; i++) {
         const char *slot_key = ctx->map[i].key;
 
         if (!slot_key || bp_test_string_equals(key, slot_key)) {
@@ -82,7 +94,7 @@ bool bp_test_context_put(bp_test_context_t *ctx, const char *key, void *value) {
         return false;
     }
 
-    ssize_t key_slot = bp_test_context_find(ctx, key);
+    size_t key_slot = bp_test_context_find(ctx, key);
 
     if (key_slot == BP_TEST_COMMON_CTX_MAP_CAP) {
         return false; // Map is full.
@@ -109,12 +121,16 @@ bool bp_test_context_put(bp_test_context_t *ctx, const char *key, void *value) {
  *
  * @return Left to right modulus distance from `i` to `j` (mod `BP_TEST_COMMON_CTX_MAP_CAP`).
  */
-static ssize_t bp_test_context_map_dist(ssize_t i, ssize_t j) {
-    return (j - i + BP_TEST_COMMON_CTX_MAP_CAP) % BP_TEST_COMMON_CTX_MAP_CAP;
+static size_t bp_test_context_map_dist(size_t i, size_t j) {
+    /* 
+     * This only works if neither addition or subtraction opertion here wraps.
+     * Which will be the case when BP_TEST_COMMON_CTX_MAP_CAP <= SIZE_MAX / 2.
+     */
+    return ((BP_TEST_COMMON_CTX_MAP_CAP + j) - i) % BP_TEST_COMMON_CTX_MAP_CAP;
 }
 
 bool bp_test_context_remove(bp_test_context_t *ctx, const char *key) {
-    ssize_t key_slot = bp_test_context_find(ctx, key);
+    size_t key_slot = bp_test_context_find(ctx, key);
 
     if (key_slot == BP_TEST_COMMON_CTX_MAP_CAP) {
         return false; // `key` is NULL or (Map is full and `key` never appears)
@@ -126,15 +142,15 @@ bool bp_test_context_remove(bp_test_context_t *ctx, const char *key) {
     }
 
     // `key` was found at `key_slot`. We must shift!
-    ssize_t hole = key_slot;
-    ssize_t iter = (key_slot + 1) % BP_TEST_COMMON_CTX_MAP_CAP;
+    size_t hole = key_slot;
+    size_t iter = (key_slot + 1) % BP_TEST_COMMON_CTX_MAP_CAP;
 
     // Iterate until we hit an empty slot or the starting position.
     while (ctx->map[iter].key && iter != key_slot) {
-        const ssize_t dist_from_ideal = bp_test_context_map_dist(
+        const size_t dist_from_ideal = bp_test_context_map_dist(
             ctx->map[iter].ideal_pos, iter
         );
-        const ssize_t dist_from_hole = bp_test_context_map_dist(
+        const size_t dist_from_hole = bp_test_context_map_dist(
             hole, iter
         );
 
@@ -156,7 +172,7 @@ bool bp_test_context_remove(bp_test_context_t *ctx, const char *key) {
 }
 
 void *bp_test_context_get(bp_test_context_t *ctx, const char *key) {
-    ssize_t key_slot = bp_test_context_find(ctx, key);
+    size_t key_slot = bp_test_context_find(ctx, key);
 
     if (key_slot == BP_TEST_COMMON_CTX_MAP_CAP) {
         return NULL; // `key` is NULL or (Map is full and `key` never appears)
@@ -173,13 +189,17 @@ void bp_test_context_leave(bp_test_context_t *ctx, bp_test_step_action_t action)
     longjmp(ctx->jb, action);
 }
 
+#if BP_TEST_COMMON_LOGF_BUFFER_CAP == 0
+#error "BP Test requires non-zero buffer capacity"
+#endif
+
 void bp_test_context_logf(bp_test_context_t *ctx, bp_test_log_level_t ll, unsigned int line, const char *func, const char *fmt, ...) {
     if (ctx->lgr) {
         char buf[BP_TEST_COMMON_LOGF_BUFFER_CAP];
         va_list vargs;
 
         va_start(vargs, fmt);
-        bp_test_vsnprintf(buf, BP_TEST_COMMON_LOGF_BUFFER_CAP, fmt, vargs);
+        bp_test_vfmtn(buf, BP_TEST_COMMON_LOGF_BUFFER_CAP, fmt, vargs);
         va_end(vargs);
 
         bp_test_logger_log_from_test_step(ctx->lgr, &(ctx->pos),

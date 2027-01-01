@@ -7,7 +7,6 @@
 #include <stdint.h>
 #include <stdlib.h> // Just used for `size_t`.
 
-#include "bp-test-common/deps.h"
 #include "bp-test-common/fwd.h"
 #include "bp-test-common/logger.h"
 #include "bp-test-common/cookie.h"

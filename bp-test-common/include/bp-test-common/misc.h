@@ -17,6 +17,35 @@
     (parent_type *)((uintptr_t)(ptr) - offsetof(parent_type, field_name))
 
 /**
+ * @brief Helper macro for defining a destructable fat pointer struct version of
+ * an arbitrary type.
+ *
+ * @param type_base     This should be the name of a type excluding the `_t` suffix.
+ *
+ * For example, `bp_test_typedef_dptr(uint8)` will declare a new structure `uint8_dptr_t`.
+ * This type will be a pointer to the given type (`uint8_t` in this case) paired with a 
+ * destructor to use!
+ *
+ * Finally it declares the destroy function `uint8_destroy`.
+ *
+ * The intention of this type is to separate lifecycle from abstract interface abilities.
+ * Ownership and destructability should not be the concern of functions which just need the
+ * core abilities of an interface. If a situation arises where a pointer to an object is owned
+ * and/or needs to be destructable, you can use this generated dptr structure to tag on the
+ * destructor to use!
+ */
+#define bp_test_typedef_dptr(type_base) \
+typedef struct type_base##_dptr_t type_base##_dptr_t; \
+struct type_base##_dptr_t { \
+    type_base##_t *ptr; \
+    void (*destroy)(type_base##_t *ptr); \
+}; \
+static inline void type_base##_destroy(type_base##_dptr_t *dptr) { \
+    if (dptr && dptr->ptr && dptr->destroy) \
+        dptr->destroy(dptr->ptr); \
+}
+
+/**
  * @brief Compare two strings for equality.
  *
  * @param s0  One key. Always Non-NULL.

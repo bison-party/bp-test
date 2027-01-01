@@ -4,7 +4,9 @@
 #include <stddef.h>
 #include <stdint.h>
 #include "bp-test-common/fwd.h"
+#include "bp-test-common/misc.h"
 
+typedef struct bp_test_logger_dptr_t bp_test_logger_dptr_t;
 typedef struct bp_test_logger_impl_t bp_test_logger_impl_t;
 
 /**
@@ -14,6 +16,8 @@ typedef struct bp_test_logger_impl_t bp_test_logger_impl_t;
 struct bp_test_logger_t {
     const bp_test_logger_impl_t * const impl;
 };
+
+bp_test_typedef_dptr(bp_test_logger)
 
 struct bp_test_logger_impl_t {
     /**

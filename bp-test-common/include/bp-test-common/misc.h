@@ -26,7 +26,7 @@
  * This type will be a pointer to the given type (`uint8_t` in this case) paired with a 
  * destructor to use!
  *
- * Finally it declares the destroy function `uint8_destroy`.
+ * Note that both fields of this fat pointer struct are REQUIRED!
  *
  * The intention of this type is to separate lifecycle from abstract interface abilities.
  * Ownership and destructability should not be the concern of functions which just need the
@@ -41,8 +41,10 @@ struct type_base##_dptr_t { \
     void (*destroy)(type_base##_t *ptr); \
 }; \
 static inline void type_base##_destroy(type_base##_dptr_t *dptr) { \
-    if (dptr && dptr->ptr && dptr->destroy) \
-        dptr->destroy(dptr->ptr); \
+    dptr->destroy(dptr->ptr); \
+} \
+static inline void type_base##_noop_destroy(type_base##_t *ptr) { \
+    (void)ptr; \
 }
 
 /**

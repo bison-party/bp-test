@@ -237,7 +237,7 @@ static bool test_test_executor_case(void) {
     // Now execute the sequence.
 
     bp_test_counting_logger_t clgr = {0};
-    bp_test_counting_logger_init(&clgr, NULL);
+    bp_test_counting_logger_init(&clgr, BP_TEST_NOOP_LOGGER_DPTR);
 
     bp_test_pos_t final_pos;
     bp_test_step_action_t final_result;
@@ -266,6 +266,7 @@ static bool test_test_executor_case(void) {
     TEST_EXPECT_EQ_SIZE(1, clgr.num_seqs_exited);
 
     return_test_executor(ex);
+    bp_test_counting_logger_deinit(&clgr);
 
     TEST_SUCCEED();
 }

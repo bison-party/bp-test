@@ -236,8 +236,8 @@ static bool test_test_executor_case(void) {
 
     // Now execute the sequence.
 
-    bp_test_counting_logger_t clgr = {0};
-    bp_test_counting_logger_init(&clgr, BP_TEST_NOOP_LOGGER_DPTR);
+    bp_test_counting_logger_t clgr = 
+        bp_test_counting_logger_init_static(BP_TEST_NOOP_LOGGER_DPTR);
 
     bp_test_pos_t final_pos;
     bp_test_step_action_t final_result;

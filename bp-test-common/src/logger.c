@@ -11,10 +11,9 @@ void bp_test_logger_deinit(bp_test_logger_t *lgr) {
 }
 
 static const bp_test_logger_impl_t BP_TEST_NOOP_LOGGER_IMPL = { 0 };
-static bp_test_logger_t BP_TEST_NOOP_LOGGER_VAL = bp_test_logger_init_static(&BP_TEST_NOOP_LOGGER_IMPL);
-bp_test_logger_t * const BP_TEST_NOOP_LOGGER = &BP_TEST_NOOP_LOGGER_VAL;
+bp_test_logger_t BP_TEST_NOOP_LOGGER = bp_test_logger_init_static(&BP_TEST_NOOP_LOGGER_IMPL);
 const bp_test_logger_dptr_t BP_TEST_NOOP_LOGGER_DPTR = {
-    .ptr = BP_TEST_NOOP_LOGGER,
+    .ptr = &BP_TEST_NOOP_LOGGER,
     .destroy = bp_test_logger_noop_destroy
 };
 
@@ -27,7 +26,7 @@ static void bp_tcl_on_exit_step(bp_test_logger_t *lgr, const bp_test_pos_t *pos,
 static void bp_tcl_on_exit_seq(bp_test_logger_t *lgr, const bp_test_pos_t *pos,
         bp_test_step_action_t result);
 
-static const bp_test_logger_impl_t BP_TEST_COUNTING_LOGGER_IMPL = {
+const bp_test_logger_impl_t BP_TEST_COUNTING_LOGGER_IMPL = {
     .on_enter_seq = bp_tcl_on_enter_seq,
     .on_enter_step = bp_tcl_on_enter_step,
     .log_from_test_step = bp_tcl_log_from_test_step,

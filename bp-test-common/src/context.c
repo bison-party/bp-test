@@ -124,7 +124,7 @@ bool bp_test_context_put(bp_test_context_t *ctx, const char *key, void *value) {
 static size_t bp_test_context_map_dist(size_t i, size_t j) {
     /* 
      * This only works if neither addition or subtraction opertion here wraps.
-     * Which will be the case when BP_TEST_COMMON_CTX <= SIZE_MAX / 2.
+     * Which will be the case when BP_TEST_COMMON_CTX_MAP_CAP <= SIZE_MAX / 2.
      */
     return ((BP_TEST_COMMON_CTX_MAP_CAP + j) - i) % BP_TEST_COMMON_CTX_MAP_CAP;
 }

@@ -276,6 +276,15 @@ static bool test_vfmtn(void) {
     TRY_FMTN("%123", bigbuf, 5, "%%%0x%01zx%u%zx", 0x1, 0x2, 3, 0x10);
     TRY_FMTN("a abayeabc abcd", bigbuf, 100, "%p %p%s%p %p", 0xa, 0xab, "aye", 0xabc, 0xabcd);
 
+    // some edge cases.
+    TRY_FMTN("", bigbuf, 1, " %s", "hello"); 
+    TRY_FMTN("", bigbuf, 1, "%s", "hello"); 
+    TRY_FMTN("", bigbuf, 1, ""); 
+    TRY_FMTN("", bigbuf, 1, " "); 
+    TRY_FMTN("%", bigbuf, 2, "%%%%"); 
+
+    TEST_EXPECT_EQ_SIZE(0, bp_test_fmtn(bigbuf, 0, ""));
+
     TEST_SUCCEED();
 }
 

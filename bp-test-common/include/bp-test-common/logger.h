@@ -21,8 +21,6 @@ bp_test_typedef_dptr(bp_test_logger)
 
 /**
  * @brief This is a logger which does nothing.
- *
- * NEVER DEINIT THIS!
  */
 extern bp_test_logger_t BP_TEST_NOOP_LOGGER;
 

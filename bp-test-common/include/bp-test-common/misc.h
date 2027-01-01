@@ -1,9 +1,9 @@
 #ifndef BP_TEST_COMMON_MISC_H
 #define BP_TEST_COMMON_MISC_H
 
-#include <stdlib.h> // just for size_t
 #include <stdarg.h>
 #include <stdbool.h>
+#include <stddef.h>
 #include <inttypes.h>
 
 /**
@@ -42,7 +42,7 @@ struct type_base##_dptr_t { \
 }; \
 static inline void type_base##_destroy(type_base##_dptr_t *dptr) { \
     dptr->destroy(dptr->ptr); \
-    *dptr = (type_base##_dptr_t) { 0 }; \
+    *dptr = (type_base##_dptr_t) { .ptr = NULL, .destroy = NULL }; \
 } \
 static inline void type_base##_noop_destroy(type_base##_t *ptr) { \
     (void)ptr; \

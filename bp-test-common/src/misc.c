@@ -1,4 +1,5 @@
 #include "bp-test-common/misc.h"
+#include <limits.h>
 
 bool bp_test_string_equals(const char *s0, const char *s1) {
     if (s0 == s1) {
@@ -173,10 +174,128 @@ size_t bp_test_fmtn_str(char *buf, size_t n, const char *s) {
     return written;
 }
 
-size_t bp_test_vfmtn(char *buf, size_t n, const char *fmt, va_list vargs) {
-    (void)buf;
-    (void)n;
-    (void)fmt;
-    (void)vargs;
+#if UINTPTR_MAX > UINTMAX_MAX
+#error "String formatting assumes uintptr_t can fit into a uintmax_t"
+#endif
+
+/**
+ * @brief Helper for `bp_test_vfmtn`. 
+ *
+ * @param buf       The buffer to write to. Always non-null.
+ * @param n         The size of the buffer in bytes.
+ *
+ * @param fmt_iter[in,out]  A reference to an iterator over the format string. Always Non-NULL.
+ *                          It is assumed that when this function is called `*fmt_iter` is a 
+ *                          pointer which points to the first character AFTER a `'%'`.
+ *                          
+ * @param vargs     variadic list to source args from.
+ *
+ * @return  Number of characters written to `buf` excluding the NT (which is written). 
+ *          `*fmt_iter` is advanced past all format specifier characters!
+ *          
+ * __NOTE__ This function supports format specifiers outlined in `bp_test_vfmtn`'s docstring.
+ *
+ * Does nothing when `n == 0`.
+ *
+ * You should assume that an unknown format specifier results in undefined behavior!
+ * (This function will likely consumes format specifier characters, then exit without writing
+ * anything to `buf`)
+ */
+static size_t bp_test_vfmtn_specifier(char *buf, size_t n, const char **fmt_iter, va_list vargs) {
+    if (n == 0) {
+        return 0;
+    }
+
+    char lah = **fmt_iter;
+
+    switch (lah) {
+    case 'u':
+        (*fmt_iter)++;
+        return bp_test_fmtn_uint(buf, n, va_arg(vargs, unsigned int));
+    case 'd':
+        (*fmt_iter)++;
+        return bp_test_fmtn_int(buf, n, va_arg(vargs, int));
+    case 's':
+        (*fmt_iter)++;
+        return bp_test_fmtn_str(buf, n, va_arg(vargs, const char *));
+    case '%':
+        (*fmt_iter)++;
+        return bp_test_fmtn_str(buf, n, "%");
+    default:
+        break;
+    }
+
+    // Here we have hex specifiers!
+    
+    char pad_character = '\0';
+    if (lah == '0') {
+        pad_character = '0';
+
+        (*fmt_iter)++;
+        lah = **fmt_iter;
+    }
+    
+    size_t digits = 0;
+    if ('1' <= lah && lah <= '9') {
+        while ('0' <= lah && lah <= '9') {
+            digits *= 10;
+            digits += (size_t)(lah - '0');
+
+            (*fmt_iter)++;
+            lah = **fmt_iter;
+        }
+    }
+
+    switch (lah) {
+    case 'z':
+        (*fmt_iter)++;
+        lah = **fmt_iter; 
+
+        if (lah == 'x') {
+            (*fmt_iter)++;
+            return bp_test_fmtn_hex(buf, n, va_arg(vargs, size_t),
+                    digits > 0 ? digits : sizeof(size_t) * 2, pad_character);
+        }
+
+        break;
+
+    case 'x':
+        (*fmt_iter)++;
+        return bp_test_fmtn_hex(buf, n, va_arg(vargs, unsigned int), 
+                digits > 0 ? digits : sizeof(unsigned int) * 2, pad_character);
+
+    case 'p':
+        (*fmt_iter)++;
+        return bp_test_fmtn_hex(buf, n, (uintmax_t)va_arg(vargs, const void *), 
+                digits > 0 ? digits : sizeof(const void *) * 2, pad_character);
+    }
+
+    // This is the final fall through case, maybe formating characters were consumed, maybe they
+    // weren't. Just write out NT, and exit.
+    buf[0] = '\0';
     return 0;
+}
+
+size_t bp_test_vfmtn(char *buf, size_t n, const char *fmt, va_list vargs) {
+    if (n == 0) {
+        return 0;
+    }
+
+    const char *fmt_iter = fmt;
+    size_t written = 0;
+    char lah;
+
+    while (written < n - 1 && (lah = *fmt_iter) != '\0') {
+        fmt_iter++; // consume non-null look ahead always!
+
+        if (lah != '%') {
+            buf[written++] = lah;
+        } else {
+            written += bp_test_vfmtn_specifier(buf + written, n - written, &fmt_iter, vargs);
+        }
+    }
+
+    buf[written] = '\0';
+
+    return written;
 }

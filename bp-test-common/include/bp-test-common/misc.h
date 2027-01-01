@@ -132,7 +132,7 @@ size_t bp_test_fmtn_str(char *buf, size_t n, const char *s);
  * - `%%d`  - An `int`.
  * - `%%zx` - A `size_t` in hex.
  * - `%%x`  - An `unsigned int` in hex.
- * - `%%p`  - A `void *` in hex. 
+ * - `%%p`  - A `void *` in hex.
  * - `%%s`  - A null terminated `const char *` to be copied into the generated string.
  * - `%%`  - The literal `'%%'` character is copied into the generated string.
  *

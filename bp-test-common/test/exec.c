@@ -1,8 +1,7 @@
 #include "bp-test-common/test/exec.h"
 #include "bp-test-common/test/test.h"
 
-static bp_test_executor_t *(*get_test_executor)(void) = NULL;
-static void (*return_test_executor)(bp_test_executor_t *) = NULL;
+static bp_test_executor_dptr_t (*get_test_executor)(void) = NULL;
 
 /**
  * @brief This routine is a no-op which always succeeds.
@@ -236,18 +235,18 @@ static bool test_test_executor_case(void) {
 
     // Now execute the sequence.
 
-    bp_test_counting_logger_t clgr = {0};
-    bp_test_counting_logger_init(&clgr, NULL);
+    bp_test_counting_logger_t clgr = 
+        bp_test_counting_logger_init_static(BP_TEST_NOOP_LOGGER_DPTR);
 
     bp_test_pos_t final_pos;
     bp_test_step_action_t final_result;
 
     TEST_LOG("Testing sequence \"%s\"\n", c->case_name);
 
-    bp_test_executor_t *ex = get_test_executor();
-    TEST_ASSERT_TRUE(ex);
+    bp_test_executor_dptr_t ex = get_test_executor();
+    TEST_ASSERT_TRUE(ex.ptr);
 
-    bool ret_val = bp_test_exec(ex, &clgr.lgr, &test_seq, &final_pos, &final_result);
+    bool ret_val = bp_test_exec(ex.ptr, &clgr.lgr, &test_seq, &final_pos, &final_result);
 
     TEST_EXPECT_EQ_UINT(c->exp_final_pos_index, final_pos.step_index);
     TEST_EXPECT_EQ_PTR(test_steps[c->exp_final_pos_index], final_pos.step);
@@ -265,15 +264,14 @@ static bool test_test_executor_case(void) {
     TEST_EXPECT_EQ_SIZE(c->exp_final_pos_index + 1, clgr.num_steps_exited);
     TEST_EXPECT_EQ_SIZE(1, clgr.num_seqs_exited);
 
-    return_test_executor(ex);
+    bp_test_executor_destroy(ex);
+    bp_test_counting_logger_deinit(&clgr);
 
     TEST_SUCCEED();
 }
 
-bool suite_executor(const char *suite_name, bp_test_executor_t *(*get_executor)(void),
-        void (*return_executor)(bp_test_executor_t *)) {
+bool suite_executor(const char *suite_name, bp_test_executor_dptr_t (*get_executor)(void)) {
     get_test_executor = get_executor;
-    return_test_executor = return_executor;
 
     enter_suite(suite_name);
 
@@ -284,22 +282,10 @@ bool suite_executor(const char *suite_name, bp_test_executor_t *(*get_executor)(
     return exit_suite();
 }
 
-/**
- * @brief This will be the executor used during each test within `suite_local_executor`.
- */
-static bp_test_local_executor_t local_executor;
-
-static bp_test_executor_t *get_local_executor(void) {
-    bp_test_local_executor_init(&local_executor);
-    return &local_executor.ex;
-}
-
-static void return_local_executor(bp_test_executor_t *ex) {
-    (void)ex;
-
-    // Local executors are stateless and require no deinitialization!
+static bp_test_executor_dptr_t get_local_executor(void) {
+    return BP_TEST_LOCAL_EXECUTOR_DPTR;
 }
 
 bool suite_local_executor(void) {
-    return suite_executor("Local Executor", get_local_executor, return_local_executor);
+    return suite_executor("Local Executor", get_local_executor);
 }

@@ -3,6 +3,7 @@
 
 #include "bp-test-common/seq.h"
 #include "bp-test-common/context.h"
+#include "bp-test-common/misc.h"
 
 typedef struct bp_test_executor_t bp_test_executor_t;
 typedef struct bp_test_executor_impl_t bp_test_executor_impl_t;
@@ -21,6 +22,8 @@ struct bp_test_executor_t {
     const bp_test_executor_impl_t * const impl;
 };
 
+bp_test_typedef_dptr(bp_test_executor)
+
 struct bp_test_executor_impl_t {
     /**
      * @see bp_test_exec
@@ -32,10 +35,23 @@ struct bp_test_executor_impl_t {
 /**
  * @brief Initialize a test executor.
  *
+ * Note that the base `bp_test_executor_t` type has no deinitializer.
+ *
  * @param ex    The executor to init. Always Non-NULL.
  * @param impl  The vtable to use. Always Non-NULL.
  */
 void bp_test_executor_init(bp_test_executor_t *ex, const bp_test_executor_impl_t *impl);
+
+/**
+ * @brief Test executor static initializer.
+ *
+ * Note that the base `bp_test_executor_t` type has no deinitializer.
+ *
+ * @param i     The executor implementation.
+ */
+#define bp_test_executor_init_static(i) \
+    (bp_test_executor_t) { .impl = i }
+
 
 /**
  * @brief Execute a test sequence.
@@ -60,21 +76,16 @@ static inline bool bp_test_exec(bp_test_executor_t *ex, bp_test_logger_t *lgr,
     return ex->impl->exec(ex, lgr, seq, final_pos, final_result);
 }
 
-typedef struct bp_test_local_executor_t bp_test_local_executor_t;
-
 /**
- * @brief This is the most portable and lightweight executor. It runs entirely in
- * the calling thread's context.
+ * @brief A singleton test executor which runs all test steps in the current thread.
  */
-struct bp_test_local_executor_t {
-    bp_test_executor_t ex;
-};
+extern bp_test_executor_t BP_TEST_LOCAL_EXECUTOR;
 
 /**
- * @brief Initialize a local test executor.
+ * @brief The dptr version of `BP_TEST_LOCAL_EXECUTOR`.
  *
- * @param lex   The local test executor to initialize. Always Non-NULL.
+ * The destructor does nothing!
  */
-void bp_test_local_executor_init(bp_test_local_executor_t *lex);
+extern const bp_test_executor_dptr_t BP_TEST_LOCAL_EXECUTOR_DPTR;
 
 #endif

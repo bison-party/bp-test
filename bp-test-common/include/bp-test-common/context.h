@@ -15,8 +15,6 @@
 #define BP_TEST_COMMON_CTX_MAP_CAP 32
 #endif
 
-typedef struct bp_test_context_impl_t bp_test_context_impl_t;
-
 /**
  * @brief The context passed between test steps during test execution.
  *
@@ -85,6 +83,8 @@ struct bp_test_context_t {
 
 /**
  * @brief Initialize a test context.
+ *
+ * Note that a `bp_test_context_t` has no deinitialier.
  *
  * @param ctx   The context to initialize. Always Non-NULL.
  * @param lgr   The logger to use during test step execution.

@@ -4,7 +4,9 @@
 #include <stddef.h>
 #include <stdint.h>
 #include "bp-test-common/fwd.h"
+#include "bp-test-common/misc.h"
 
+typedef struct bp_test_logger_dptr_t bp_test_logger_dptr_t;
 typedef struct bp_test_logger_impl_t bp_test_logger_impl_t;
 
 /**
@@ -14,6 +16,21 @@ typedef struct bp_test_logger_impl_t bp_test_logger_impl_t;
 struct bp_test_logger_t {
     const bp_test_logger_impl_t * const impl;
 };
+
+bp_test_typedef_dptr(bp_test_logger)
+
+/**
+ * @brief This is a logger which does nothing.
+ */
+extern bp_test_logger_t BP_TEST_NOOP_LOGGER;
+
+/**
+ * @brief The dptr version of `BP_TEST_NOOP_LOGGER`.
+ *
+ * The destructor here does nothing! The No-op logger will remain initialized
+ * for the duration of the program!
+ */
+extern const bp_test_logger_dptr_t BP_TEST_NOOP_LOGGER_DPTR;
 
 struct bp_test_logger_impl_t {
     /**
@@ -56,12 +73,24 @@ struct bp_test_logger_impl_t {
 };
 
 /**
- * @brief Initialize the bp test logger base class.
+ * @brief Initialize a test logger.
  *
- * @param lgr       The logger to initialize. Always Non-NULL.
- * @param impl      The implementation. Always Non-NULL.
+ * Note that the base `bp_test_logger_t` type has no deinitializer.
+ *
+ * @param lgr   The logger to initialize. Always Non-NULL.
+ * @param impl  The implementation. Always Non-NULL.
  */
 void bp_test_logger_init(bp_test_logger_t *lgr, const bp_test_logger_impl_t *impl);
+
+/**
+ * @brief Test logger static initializer.
+ *
+ * Note that the base `bp_test_logger_t` type has no deinitializer.
+ *
+ * @param i     The implementation to use. Always Non-NULL.
+ */
+#define bp_test_logger_init_static(i) \
+    (bp_test_logger_t) { .impl = i }
 
 /**
  * @brief Callback which is executed right before a test sequence is entered.
@@ -155,21 +184,43 @@ struct bp_test_counting_logger_t {
     size_t num_seqs_exited;
 
     /**
-     * OPTIONAL 
-     *
-     * @brief all logging behavior will be forwarded to this logger unmodified.
-     *
-     * __Unowned Pointer__
+     * @brief All logging behavior will be forwared to this logger unmodified. Always Non-NULL.
      */
-    bp_test_logger_t *wrapped_lgr;
+    bp_test_logger_dptr_t wrapped_lgr;
 };
+
+/**
+ * @brief The vtable used by `bp_test_counting_logger_t`.
+ *
+ * This is only exposed so that there can be a static initializer!
+ */
+extern const bp_test_logger_impl_t BP_TEST_COUNTING_LOGGER_IMPL;
 
 /**
  * @brief Initialize a counting logger.
  *
  * @param clgr          The counting logger to initialize. Always Non-NULL.
- * @param wrapped_lgr   The logger to be wrapped.
+ * @param wrapped_lgr   The logger to be wrapped. Always Non-NULL.
+ *                      Remember, you can always pass `BP_TEST_NOOP_LOGGER_DPTR` here!
  */
-void bp_test_counting_logger_init(bp_test_counting_logger_t *clgr, bp_test_logger_t *wrapped_lgr);
+void bp_test_counting_logger_init(bp_test_counting_logger_t *clgr, bp_test_logger_dptr_t wrapped_lgr);
+
+/**
+ * @brief Counting logger static initializer.
+ *
+ * @param wlgr      The wrapped logger. Always Non-NULL.
+ */
+#define bp_test_counting_logger_init_static(wlgr) \
+    (bp_test_counting_logger_t) { \
+        .lgr = bp_test_logger_init_static(&BP_TEST_COUNTING_LOGGER_IMPL), \
+        .wrapped_lgr = wlgr, \
+    }
+
+/**
+ * @brief Deinitialize a counting logger.
+ *
+ * @param clgr      The counting logger to deinitialize. Always Non-NULL.
+ */
+void bp_test_counting_logger_deinit(bp_test_counting_logger_t *clgr);
 
 #endif

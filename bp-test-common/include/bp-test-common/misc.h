@@ -1,9 +1,9 @@
 #ifndef BP_TEST_COMMON_MISC_H
 #define BP_TEST_COMMON_MISC_H
 
-#include <stdlib.h> // just for size_t
 #include <stdarg.h>
 #include <stdbool.h>
+#include <stddef.h>
 #include <inttypes.h>
 
 /**
@@ -15,6 +15,39 @@
  */
 #define bp_test_container_of(ptr, parent_type, field_name) \
     (parent_type *)((uintptr_t)(ptr) - offsetof(parent_type, field_name))
+
+/**
+ * @brief Helper macro for defining a destructable fat pointer struct version of
+ * an arbitrary type.
+ *
+ * @param type_base     This should be the name of a type excluding the `_t` suffix.
+ *
+ * For example, `bp_test_typedef_dptr(uint8)` will declare a new structure `uint8_dptr_t`.
+ * This type will be a pointer to the given type (`uint8_t` in this case) paired with a 
+ * destructor to use!
+ *
+ * A dptr struct is considered a NULL ptr if its `ptr` field is NULL.
+ * Additionally, it's destructor pointer is OPTIONAL.
+ *
+ * When deleting a dtr, action is only take if both `ptr` and `destroy` are Non-NULL.
+ *
+ * The intention of this type is to separate lifecycle from abstract interface abilities.
+ * Ownership and destructability should not be the concern of functions which just need the
+ * core abilities of an interface. If a situation arises where a pointer to an object is owned
+ * and/or needs to be destructable, you can use this generated dptr structure to tag on the
+ * destructor to use!
+ */
+#define bp_test_typedef_dptr(type_base) \
+typedef struct type_base##_dptr_t type_base##_dptr_t; \
+struct type_base##_dptr_t { \
+    type_base##_t *ptr; \
+    void (*destroy)(type_base##_t *ptr); \
+}; \
+static inline void type_base##_destroy(type_base##_dptr_t dptr) { \
+    if (dptr.ptr && dptr.destroy) { \
+        dptr.destroy(dptr.ptr); \
+    } \
+}
 
 /**
  * @brief Compare two strings for equality.

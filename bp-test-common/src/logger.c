@@ -9,8 +9,7 @@ void bp_test_logger_init(bp_test_logger_t *lgr, const bp_test_logger_impl_t *imp
 static const bp_test_logger_impl_t BP_TEST_NOOP_LOGGER_IMPL = { 0 };
 bp_test_logger_t BP_TEST_NOOP_LOGGER = bp_test_logger_init_static(&BP_TEST_NOOP_LOGGER_IMPL);
 const bp_test_logger_dptr_t BP_TEST_NOOP_LOGGER_DPTR = {
-    .ptr = &BP_TEST_NOOP_LOGGER,
-    .destroy = bp_test_logger_noop_destroy
+    .ptr = &BP_TEST_NOOP_LOGGER
 };
 
 static void bp_tcl_on_enter_seq(bp_test_logger_t *lgr, const bp_test_seq_t *seq);

@@ -26,7 +26,10 @@
  * This type will be a pointer to the given type (`uint8_t` in this case) paired with a 
  * destructor to use!
  *
- * Note that both fields of this fat pointer struct are REQUIRED!
+ * A dptr struct is considered a NULL ptr if its `ptr` field is NULL.
+ * Additionally, it's destructor pointer is OPTIONAL.
+ *
+ * When deleting a dtr, action is only take if both `ptr` and `destroy` are Non-NULL.
  *
  * The intention of this type is to separate lifecycle from abstract interface abilities.
  * Ownership and destructability should not be the concern of functions which just need the
@@ -41,11 +44,9 @@ struct type_base##_dptr_t { \
     void (*destroy)(type_base##_t *ptr); \
 }; \
 static inline void type_base##_destroy(type_base##_dptr_t *dptr) { \
-    dptr->destroy(dptr->ptr); \
-    *dptr = (type_base##_dptr_t) { .ptr = NULL, .destroy = NULL }; \
-} \
-static inline void type_base##_noop_destroy(type_base##_t *ptr) { \
-    (void)ptr; \
+    if (dptr->ptr && dptr->destroy) { \
+        dptr->destroy(dptr->ptr); \
+    } \
 }
 
 /**

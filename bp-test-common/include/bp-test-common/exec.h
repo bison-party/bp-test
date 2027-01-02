@@ -20,6 +20,11 @@ typedef struct bp_test_executor_impl_t bp_test_executor_impl_t;
  */
 struct bp_test_executor_t {
     const bp_test_executor_impl_t * const impl;
+
+    /**
+     * @brief Does this executor support test step timeouts?
+     */
+    const bool timeout_support;
 };
 
 bp_test_typedef_dptr(bp_test_executor)
@@ -39,8 +44,9 @@ struct bp_test_executor_impl_t {
  *
  * @param ex    The executor to init. Always Non-NULL.
  * @param impl  The vtable to use. Always Non-NULL.
+ * @param ts    Timeout support. 
  */
-void bp_test_executor_init(bp_test_executor_t *ex, const bp_test_executor_impl_t *impl);
+void bp_test_executor_init(bp_test_executor_t *ex, const bp_test_executor_impl_t *impl, bool ts);
 
 /**
  * @brief Test executor static initializer.
@@ -48,9 +54,10 @@ void bp_test_executor_init(bp_test_executor_t *ex, const bp_test_executor_impl_t
  * Note that the base `bp_test_executor_t` type has no deinitializer.
  *
  * @param i     The executor implementation.
+ * @param ts    
  */
-#define bp_test_executor_init_static(i) \
-    (bp_test_executor_t) { .impl = i }
+#define bp_test_executor_init_static(i, ts) \
+    (bp_test_executor_t) { .impl = i, .timeout_support = ts }
 
 
 /**

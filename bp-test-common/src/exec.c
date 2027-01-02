@@ -1,7 +1,8 @@
 #include "bp-test-common/exec.h"
 
-void bp_test_executor_init(bp_test_executor_t *ex, const bp_test_executor_impl_t *impl) {
+void bp_test_executor_init(bp_test_executor_t *ex, const bp_test_executor_impl_t *impl, bool ts) {
     *(const bp_test_executor_impl_t **)&ex->impl = impl;
+    *(bool *)&ex->timeout_support = ts;
 }
 
 static bool bp_test_local_exec(bp_test_executor_t *ex, bp_test_logger_t *lgr, 
@@ -12,7 +13,7 @@ static const bp_test_executor_impl_t BP_TEST_LOCAL_EXECUTOR_IMPL = {
 };
 
 bp_test_executor_t BP_TEST_LOCAL_EXECUTOR = 
-    bp_test_executor_init_static(&BP_TEST_LOCAL_EXECUTOR_IMPL);
+    bp_test_executor_init_static(&BP_TEST_LOCAL_EXECUTOR_IMPL, false);
 
 const bp_test_executor_dptr_t BP_TEST_LOCAL_EXECUTOR_DPTR = {
     .ptr = &BP_TEST_LOCAL_EXECUTOR

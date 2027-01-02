@@ -33,6 +33,15 @@ struct bp_test_step_t {
     const bp_test_cookie_impl_t *cookie_impl;
 
     /**
+     * @brief A timeout for the step in seconds. A timeout of 0 means no
+     * timeout.
+     * 
+     * __NOTE__ A test executor need not support timeouts. This field may be entirely
+     * ignored depending on what executes this step!
+     */
+    unsigned int timeout;
+
+    /**
      * @brief The test step routine. Always Non-NULL.
      *
      * @param[in] ctx       The test context.

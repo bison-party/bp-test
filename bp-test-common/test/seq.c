@@ -9,16 +9,16 @@
  * The body of a test routine doesn't matter for simple sequence equality and hashing!
  */
 
-static bp_test_step_action_t routine_x(bp_test_context_t *ctx, const void *cookie) {
+static bp_test_step_result_t routine_x(bp_test_context_t *ctx, const void *cookie) {
     (void)ctx;
     (void)cookie;
-    return BP_TEST_STEP_ACTION_CONTINUE;
+    return BP_TEST_STEP_RESULT_CONTINUE;
 }
 
-static bp_test_step_action_t routine_y(bp_test_context_t *ctx, const void *cookie) {
+static bp_test_step_result_t routine_y(bp_test_context_t *ctx, const void *cookie) {
     (void)ctx;
     (void)cookie;
-    return BP_TEST_STEP_ACTION_CONTINUE;
+    return BP_TEST_STEP_RESULT_CONTINUE;
 }
 
 static unsigned int cookie_hash(const void *cookie) {

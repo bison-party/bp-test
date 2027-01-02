@@ -185,7 +185,7 @@ void *bp_test_context_get(bp_test_context_t *ctx, const char *key) {
     return ctx->map[key_slot].value;
 }
 
-void bp_test_context_leave(bp_test_context_t *ctx, bp_test_step_action_t action) {
+void bp_test_context_leave(bp_test_context_t *ctx, bp_test_step_result_t action) {
     longjmp(ctx->jb, action);
 }
 
@@ -207,7 +207,7 @@ void bp_test_context_logf(bp_test_context_t *ctx, bp_test_log_level_t ll, unsign
     }
 
     if (ll == BP_TEST_LOG_LEVEL_ERROR) {
-        bp_test_context_leave(ctx, BP_TEST_STEP_ACTION_FAIL);
+        bp_test_context_leave(ctx, BP_TEST_STEP_RESULT_FAIL);
     }
 }
 

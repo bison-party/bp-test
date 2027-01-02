@@ -20,6 +20,11 @@ typedef struct bp_test_executor_impl_t bp_test_executor_impl_t;
  */
 struct bp_test_executor_t {
     const bp_test_executor_impl_t * const impl;
+
+    /**
+     * @brief Does this executor support test step timeouts?
+     */
+    const bool timeout_support;
 };
 
 bp_test_typedef_dptr(bp_test_executor)
@@ -29,7 +34,7 @@ struct bp_test_executor_impl_t {
      * @see bp_test_exec
      */
     bool (*exec)(bp_test_executor_t *ex, bp_test_logger_t *lgr, const bp_test_seq_t *seq, 
-        bp_test_pos_t *final_pos, bp_test_step_action_t *final_result);
+        bp_test_pos_t *final_pos, bp_test_step_result_t *final_result);
 };
 
 /**
@@ -39,8 +44,9 @@ struct bp_test_executor_impl_t {
  *
  * @param ex    The executor to init. Always Non-NULL.
  * @param impl  The vtable to use. Always Non-NULL.
+ * @param ts    Timeout support. 
  */
-void bp_test_executor_init(bp_test_executor_t *ex, const bp_test_executor_impl_t *impl);
+void bp_test_executor_init(bp_test_executor_t *ex, const bp_test_executor_impl_t *impl, bool ts);
 
 /**
  * @brief Test executor static initializer.
@@ -48,9 +54,10 @@ void bp_test_executor_init(bp_test_executor_t *ex, const bp_test_executor_impl_t
  * Note that the base `bp_test_executor_t` type has no deinitializer.
  *
  * @param i     The executor implementation.
+ * @param ts    
  */
-#define bp_test_executor_init_static(i) \
-    (bp_test_executor_t) { .impl = i }
+#define bp_test_executor_init_static(i, ts) \
+    (bp_test_executor_t) { .impl = i, .timeout_support = ts }
 
 
 /**
@@ -66,13 +73,13 @@ void bp_test_executor_init(bp_test_executor_t *ex, const bp_test_executor_impl_t
  *
  * In the case that `seq` is an empty test sequence, `final_pos` (when given) will be given value
  * `(seq, NULL)` for fields `(seq, step)`. `final_result` (when given) will be given value 
- * `BP_TEST_STEP_ACTION_CONTINUE`.
+ * `BP_TEST_STEP_RESULT_CONTINUE`.
  *
  * A test sequence should have its steps executed in order, with appropriate logging handlers
  * being called between steps.
  */
 static inline bool bp_test_exec(bp_test_executor_t *ex, bp_test_logger_t *lgr, 
-        const bp_test_seq_t *seq, bp_test_pos_t *final_pos, bp_test_step_action_t *final_result) {
+        const bp_test_seq_t *seq, bp_test_pos_t *final_pos, bp_test_step_result_t *final_result) {
     return ex->impl->exec(ex, lgr, seq, final_pos, final_result);
 }
 

@@ -203,18 +203,18 @@ static inline void bp_test_context_on_enter_step(bp_test_context_t *ctx) {
  * @param ctx       The test context.
  * @param action    The action to perform after leaving.
  */
-void bp_test_context_leave(bp_test_context_t *ctx, bp_test_step_action_t action);
+void bp_test_context_leave(bp_test_context_t *ctx, bp_test_step_result_t action);
 
 static inline void bp_test_context_continue(bp_test_context_t *ctx) {
-    bp_test_context_leave(ctx, BP_TEST_STEP_ACTION_CONTINUE);
+    bp_test_context_leave(ctx, BP_TEST_STEP_RESULT_CONTINUE);
 }
 
 static inline void bp_test_context_early_pass(bp_test_context_t *ctx) {
-    bp_test_context_leave(ctx, BP_TEST_STEP_ACTION_EARLY_PASS);
+    bp_test_context_leave(ctx, BP_TEST_STEP_RESULT_EARLY_PASS);
 }
 
 static inline void bp_test_context_fail(bp_test_context_t *ctx) {
-    bp_test_context_leave(ctx, BP_TEST_STEP_ACTION_FAIL);
+    bp_test_context_leave(ctx, BP_TEST_STEP_RESULT_FAIL);
 }
 
 #ifndef BP_TEST_COMMON_LOGF_BUFFER_CAP
@@ -301,7 +301,7 @@ void bp_test_context_logf(bp_test_context_t *ctx, bp_test_log_level_t ll, unsign
 /**
  * @brief Context wrapper around `bp_test_logger_on_exit_step`.
  */
-static inline void bp_test_context_on_exit_step(bp_test_context_t *ctx, bp_test_step_action_t result) {
+static inline void bp_test_context_on_exit_step(bp_test_context_t *ctx, bp_test_step_result_t result) {
     if (ctx->lgr) {
         bp_test_logger_on_exit_step(ctx->lgr, &(ctx->pos), result);
     }
@@ -314,12 +314,12 @@ static inline void bp_test_context_on_exit_step(bp_test_context_t *ctx, bp_test_
  * to the logger for paramaters `(pos, result)`. As noted in `seq.h` and `logger.h`, this
  * is done to account for sequences which have no steps.
  */
-static inline void bp_test_context_on_exit_seq(bp_test_context_t *ctx, bp_test_step_action_t result) {
+static inline void bp_test_context_on_exit_seq(bp_test_context_t *ctx, bp_test_step_result_t result) {
     if (ctx->lgr) {
         const bp_test_pos_t *pos = bp_test_context_pos_get(ctx);
 
         // Remeber that for `on_exit_seq`, the passed position should be `NULL` if no steps ran.
-        bp_test_logger_on_exit_seq(ctx->lgr, pos, pos ? result : BP_TEST_STEP_ACTION_CONTINUE);
+        bp_test_logger_on_exit_seq(ctx->lgr, pos, pos ? result : BP_TEST_STEP_RESULT_CONTINUE);
     }
 }
 

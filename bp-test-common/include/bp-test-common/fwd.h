@@ -9,36 +9,55 @@
  */
 
 /**
- * @brief How a test sequence should behave after a step completes.
+ * @brief The result of a single test step within a test sequence.
  *
- * This is an `int` to confirm to return code argument taken by `longjmp`.
+ * Results with `FAIL` in their name expectedly represent a failure. When a test step
+ * fails, the full test sequence should exit.
+ *
+ * These are non-zero `int`'s to confirm to return code argument taken by `longjmp`.
  */
-typedef int bp_test_step_action_t;
+typedef int bp_test_step_result_t;
 
 /**
  * @brief A test step succeeded. Test execution should continue to the next step.
  */
-#define BP_TEST_STEP_ACTION_CONTINUE 1
+#define BP_TEST_STEP_RESULT_CONTINUE 1
 
 /**
  * @brief A test step succeeded. The test does not need to continue with following steps.
  */
-#define BP_TEST_STEP_ACTION_EARLY_PASS 2
+#define BP_TEST_STEP_RESULT_EARLY_PASS 2
 
 /**
- * @brief A test step failed. The test should not continue with following steps.
+ * @brief A test step failed "normally".
  */
-#define BP_TEST_STEP_ACTION_FAIL 3
+#define BP_TEST_STEP_RESULT_FAIL 3
 
 /**
- * @brief Does an action code signify that a step/sequence passed?
+ * @brief A test step took too long to complete.
  *
- * @param action    The action returned after executing a step or sequence.
- *
- * @return `true` if and only if `action` is a passing code.
+ * This is not intended to be explicitly returned by the test step routine.
+ * The test executor should handle this case. (when the executor supports timeouts that is)
  */
-static inline bool bp_test_step_action_is_pass(bp_test_step_action_t action) {
-    return action != BP_TEST_STEP_ACTION_FAIL;
+#define BP_TEST_STEP_RESULT_FAIL_TIMEOUT 4
+
+/**
+ * @brief A test step could not be completed due to a failure with testing infrastructure.
+ * 
+ * This is not intended to be explicitly returned by the test step routine.
+ * The test executor should handle this case.
+ */
+#define BP_TEST_STEP_RESULT_FAIL_INFRA 5
+
+/**
+ * @brief Does a test step result code signify that a step/sequence passed?
+ *
+ * @param result    The result returned after executing a step or sequence.
+ *
+ * @return `true` if and only if `result` is a passing code.
+ */
+static inline bool bp_test_step_result_is_pass(bp_test_step_result_t result) {
+    return result == BP_TEST_STEP_RESULT_CONTINUE || result == BP_TEST_STEP_RESULT_EARLY_PASS;
 }
 
 typedef uint8_t bp_test_log_level_t;

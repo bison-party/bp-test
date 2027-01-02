@@ -29,7 +29,7 @@ struct bp_test_executor_impl_t {
      * @see bp_test_exec
      */
     bool (*exec)(bp_test_executor_t *ex, bp_test_logger_t *lgr, const bp_test_seq_t *seq, 
-        bp_test_pos_t *final_pos, bp_test_step_action_t *final_result);
+        bp_test_pos_t *final_pos, bp_test_step_result_t *final_result);
 };
 
 /**
@@ -66,13 +66,13 @@ void bp_test_executor_init(bp_test_executor_t *ex, const bp_test_executor_impl_t
  *
  * In the case that `seq` is an empty test sequence, `final_pos` (when given) will be given value
  * `(seq, NULL)` for fields `(seq, step)`. `final_result` (when given) will be given value 
- * `BP_TEST_STEP_ACTION_CONTINUE`.
+ * `BP_TEST_STEP_RESULT_CONTINUE`.
  *
  * A test sequence should have its steps executed in order, with appropriate logging handlers
  * being called between steps.
  */
 static inline bool bp_test_exec(bp_test_executor_t *ex, bp_test_logger_t *lgr, 
-        const bp_test_seq_t *seq, bp_test_pos_t *final_pos, bp_test_step_action_t *final_result) {
+        const bp_test_seq_t *seq, bp_test_pos_t *final_pos, bp_test_step_result_t *final_result) {
     return ex->impl->exec(ex, lgr, seq, final_pos, final_result);
 }
 

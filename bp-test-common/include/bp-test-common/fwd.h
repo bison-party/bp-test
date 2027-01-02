@@ -35,11 +35,17 @@ typedef int bp_test_step_result_t;
 
 /**
  * @brief A test step took too long to complete.
+ *
+ * This is not intended to be explicitly returned by the test step routine.
+ * The test executor should handle this case. (when the executor supports timeouts that is)
  */
 #define BP_TEST_STEP_RESULT_FAIL_TIMEOUT 4
 
 /**
  * @brief A test step could not be completed due to a failure with testing infrastructure.
+ * 
+ * This is not intended to be explicitly returned by the test step routine.
+ * The test executor should handle this case.
  */
 #define BP_TEST_STEP_RESULT_FAIL_INFRA 5
 

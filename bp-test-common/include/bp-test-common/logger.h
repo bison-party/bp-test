@@ -61,7 +61,7 @@ struct bp_test_logger_impl_t {
      * @see `bp_test_logger_on_exit_step`.
      */
     void (*on_exit_step)(bp_test_logger_t *lgr, const bp_test_pos_t *pos,
-            bp_test_step_action_t result);
+            bp_test_step_result_t result);
 
     /**
      * OPTIONAL
@@ -69,7 +69,7 @@ struct bp_test_logger_impl_t {
      * @see `bp_test_logger_on_exit_seq`.
      */
     void (*on_exit_seq)(bp_test_logger_t *lgr, const bp_test_pos_t *pos,
-            bp_test_step_action_t result);
+            bp_test_step_result_t result);
 };
 
 /**
@@ -138,10 +138,10 @@ static inline void bp_test_logger_log_from_test_step(bp_test_logger_t *lgr, cons
  *
  * @param lgr           The test logger. Alway Non-NULL.
  * @param pos           The test position of the step which just executed. Always Non-NULL.
- * @param result        The resulting action of the test step.
+ * @param result        The result of the test step.
  */
 static inline void bp_test_logger_on_exit_step(bp_test_logger_t *lgr, const bp_test_pos_t *pos,
-        bp_test_step_action_t result) {
+        bp_test_step_result_t result) {
     if (lgr->impl->on_exit_step) {
         lgr->impl->on_exit_step(lgr, pos, result);
     }
@@ -152,14 +152,14 @@ static inline void bp_test_logger_on_exit_step(bp_test_logger_t *lgr, const bp_t
  *
  * @param lgr           The test logger. Alway Non-NULL.
  * @param pos           The test position of the last step which executed.
- * @param result        The result of the last step which exited during the test sequence.
+ * @param action        The result of the last step which exited during the test sequence.
  *
  * @warning Note that `pos` is __OPTIONAL__ here. This is to cover the case where a sequence with
  *          no steps is executed. In this case, `pos` must be `NULL` and `result` must
- *          be `BP_TEST_STEP_ACTION_CONTINUE`.
+ *          be `BP_TEST_STEP_RESULT_CONTINUE`.
  */
 static inline void bp_test_logger_on_exit_seq(bp_test_logger_t *lgr, const bp_test_pos_t *pos,
-        bp_test_step_action_t result) {
+        bp_test_step_result_t result) {
     if (lgr->impl->on_exit_seq) {
         lgr->impl->on_exit_seq(lgr, pos, result);
     }

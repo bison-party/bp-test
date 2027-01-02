@@ -46,7 +46,7 @@ struct bp_test_step_t {
      *
      * @return Action code describing what to do after this step completes.
      */
-    bp_test_step_action_t (*routine)(bp_test_context_t *ctx, const void *cookie);
+    bp_test_step_result_t (*routine)(bp_test_context_t *ctx, const void *cookie);
 };
 
 /**

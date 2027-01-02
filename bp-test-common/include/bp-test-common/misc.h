@@ -43,9 +43,9 @@ struct type_base##_dptr_t { \
     type_base##_t *ptr; \
     void (*destroy)(type_base##_t *ptr); \
 }; \
-static inline void type_base##_destroy(type_base##_dptr_t *dptr) { \
-    if (dptr->ptr && dptr->destroy) { \
-        dptr->destroy(dptr->ptr); \
+static inline void type_base##_destroy(type_base##_dptr_t dptr) { \
+    if (dptr.ptr && dptr.destroy) { \
+        dptr.destroy(dptr.ptr); \
     } \
 }
 

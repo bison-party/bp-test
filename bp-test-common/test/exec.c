@@ -264,7 +264,7 @@ static bool test_test_executor_case(void) {
     TEST_EXPECT_EQ_SIZE(c->exp_final_pos_index + 1, clgr.num_steps_exited);
     TEST_EXPECT_EQ_SIZE(1, clgr.num_seqs_exited);
 
-    bp_test_executor_destroy(&ex);
+    bp_test_executor_destroy(ex);
     bp_test_counting_logger_deinit(&clgr);
 
     TEST_SUCCEED();

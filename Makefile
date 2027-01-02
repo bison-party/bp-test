@@ -2,7 +2,8 @@
 GIT_TOP := $(shell git rev-parse --show-toplevel)
 BP_BUILD := $(GIT_TOP)/deps/bp-build
 
-MODS := $(GIT_TOP)/bp-test-common
+MODS := $(GIT_TOP)/bp-test-common \
+		$(GIT_TOP)/bp-test-posix
 
 include $(BP_BUILD)/colors.mk
 include $(BP_BUILD)/make-c/project.mk
